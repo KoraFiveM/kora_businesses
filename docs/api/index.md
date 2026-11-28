@@ -8,6 +8,7 @@ sidebar_position: 1
 | Module | Namespace | Realms |
 | --- | --- | --- |
 | [Job toggles and boot](./job-toggles.md) | `Config / Globals` | shared |
+| [Bus driver](./bus.md) | `Bus / kora_businesses:bus:*` | server, client |
 | [CCTV engineer](./cctv.md) | `Cctv / kora_businesses:cctv:*` | server, client |
 | [Garbage collector](./garbage.md) | `Garbage / qb-garbagejob:*` | server, client |
 | [Hotdog vendor (inactive by default)](./hotdog.md) | `Hotdog / qb-hotdogjob:*` | server, client |

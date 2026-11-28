@@ -75,4 +75,5 @@ Most jobs are driven by target or interaction options rather than commands. Thes
 - [Garbage](./features/garbage.md#usage) - depot ped, bins and truck via `kora_target`.
 - [Recycle](./features/recycle.md#usage) - warehouse zones, pallets and sell ped via `kora_target`.
 - [Tow](./features/tow.md#usage) - tow yard zone via `Kora.interact`, towed vehicle via `kora_target`.
+- [Bus](./features/bus.md#usage) - depot ped via `kora_target`; **E** returns the bus at the depot.
 - [CCTV](./features/cctv.md#engineer-laptop) - the usable `cctv_laptop` item.

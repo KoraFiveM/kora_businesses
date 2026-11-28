@@ -24,6 +24,13 @@ Kora Businesses has no shared UI or menu of its own: each job is a separate game
 - Returning the truck within `Garbage.ReturnDistance` (10 m) of both the truck and the depot (`returnTruck`) pays `stops * 50` to the player's bank via `exports.kora_core:addMoney`, then deletes the truck server-side and clears the job state. If the payment call fails the truck is not deleted and the route is not cleared.
 - `Config.GarbageDepotRoute` (true) draws a GPS waypoint back to the depot once every stop is finished; it only affects the client-side blip routing, not payment.
 
+## Bus driver
+
+- Job name `bus` (`Bus.Job`). The depot ped (`Bus.Depot.peds`) offers one start option per route in `Bus.Routes`, labelled with the minimum bus driving level, plus a level check and a cancel option. The level comes from the kora_skills skill `Bus.Skill` (`busdriving`). Without kora_skills, everyone is level 1.
+- Starting a route (`kora_businesses:bus:start`) spawns the route vehicle server-side at a free depot bay, gives keys through `Kora.bridge.giveKeys` and seats the driver.
+- At each stop, bring the bus to a stop within `Bus.StopRadius` (10 m). The doors open (`arrive`) and passengers get on and off. When the dwell time is up, the stop is paid to the bank and XP is awarded (`depart`). Driving off early cancels that stop's boarding. Reaching a stop faster than `Bus.MaxAverageSpeed` allows is refused.
+- After the last stop, return to the depot and press **E** to collect the completion bonus and XP (`finish`). Pay and XP scale by +1% per level above 1, capped at +50%. See [Bus](./features/bus.md).
+
 ## Hotdog vendor (inactive by default — see Installation)
 
 - Job name `hotdog`. Starting work (`qb-hotdogjob:startWorking`) charges a `Hotdog.StandDeposit` (250) deposit from the player's bank, refunded in full on `stopWorking`.

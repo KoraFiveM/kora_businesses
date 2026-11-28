@@ -51,6 +51,15 @@ Config.businesses = {
         },
     },
     {
+        name = 'bus',
+        enabled = true,
+        filepaths = {
+            server = { 'jobs/bus/server.lua' },
+            client = { 'jobs/bus/client.lua' },
+            shared = { 'jobs/bus/shared.lua' },
+        },
+    },
+    {
         name = 'cctv',
         enabled = true,
         filepaths = {

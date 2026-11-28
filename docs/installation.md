@@ -6,13 +6,13 @@ sidebar_position: 2
 
 # Installation
 
-Kora Businesses bundles several independent gig-style player jobs on one resource: CCTV engineer, garbage collector, hotdog vendor, mechanic/bodyshop, recycling centre, tow truck driver and taxi driver. Each job is its own `jobs/<name>/` folder with its own shared config, server logic and client logic; `config.lua` decides at boot which of them actually load.
+Kora Businesses bundles several independent gig-style player jobs on one resource: bus driver, CCTV engineer, garbage collector, hotdog vendor, mechanic/bodyshop, recycling centre, tow truck driver and taxi driver. Each job is its own `jobs/<name>/` folder with its own shared config, server logic and client logic; `config.lua` decides at boot which of them actually load.
 
 ## Install Kora Businesses
 
 1. **Add the folder** — Place `kora_businesses` in your resources directory (on the Kora recipe it is `resources/[kora]/kora_businesses`).
 
-2. **Have the dependencies running** — The manifest declares `kora_lib`, `kora_sql`, `kora_core`, `kora_inventory`, `kora_banking` and `kora_skills` as dependencies. `kora_banking` is used by the CCTV job (`exports.kora_banking:AddMoney/RemoveMoney` against business accounts); `kora_skills` is used by CCTV and hotdog (`exports.kora_skills:getRep/addRep`); `kora_inventory` registers the CCTV laptop as a usable item. `kora_target` and `kora_vehiclekeys` are called through exports (`kora_target`: garbage, mechanic, recycle, tow; `kora_vehiclekeys`: garbage, tow; neither is referenced by `jobs/cctv/`) but are not declared as `dependency` entries in the manifest — start them before `kora_businesses` anyway.
+2. **Have the dependencies running** — The manifest declares `kora_lib`, `kora_sql`, `kora_core`, `kora_inventory`, `kora_banking` and `kora_skills` as dependencies. `kora_banking` is used by the CCTV job (`exports.kora_banking:AddMoney/RemoveMoney` against business accounts); `kora_skills` is used by CCTV and hotdog (`exports.kora_skills:getRep/addRep`) and by the bus job (`Kora.skills.get/add`, skill `busdriving`, which must be configured in kora_skills); `kora_inventory` registers the CCTV laptop as a usable item. `kora_target` and `kora_vehiclekeys` are called through exports (`kora_target`: bus, garbage, mechanic, recycle, tow; `kora_vehiclekeys`: bus, garbage, tow; neither is referenced by `jobs/cctv/`) but are not declared as `dependency` entries in the manifest — start them before `kora_businesses` anyway.
 
 3. **Start it after its dependencies** — Add it to `server.cfg` after the six declared dependencies and after `kora_target`/`kora_vehiclekeys` if you run them.
 
@@ -42,7 +42,7 @@ Kora Businesses bundles several independent gig-style player jobs on one resourc
                shared = { 'jobs/mechanic/shared.lua' },
            },
        },
-       -- taxi, garbage, recycle, tow, cctv follow the same shape.
+       -- taxi, garbage, recycle, tow, bus, cctv follow the same shape.
        -- hotdog has no entry here: see "The hotdog job is not wired up" below.
    }
    ```
@@ -61,7 +61,7 @@ Kora Businesses bundles several independent gig-style player jobs on one resourc
 
 ## Local config overrides
 
-`init.lua` collects every table value currently in the shared global `Globals` (populated as `Globals.Config`, `Globals.Cctv`, `Globals.Garbage`, `Globals.Mechanic`, `Globals.Recycle`, `Globals.Tow`, `Globals.Taxi` — and `Globals.Hotdog` only if that job were wired up) and, when kora_lib's config system is present (`Kora.config.adopt`), passes all of them to `Kora.config.adopt(businesses, { fileName = 'businesses.config.local.lua' })` in one call.
+`init.lua` collects every table value currently in the shared global `Globals` (populated as `Globals.Config`, `Globals.Bus`, `Globals.Cctv`, `Globals.Garbage`, `Globals.Mechanic`, `Globals.Recycle`, `Globals.Tow`, `Globals.Taxi` — and `Globals.Hotdog` only if that job were wired up) and, when kora_lib's config system is present (`Kora.config.adopt`), passes all of them to `Kora.config.adopt(businesses, { fileName = 'businesses.config.local.lua' })` in one call.
 
 ```lua title="businesses.config.local.lua"
 -- businesses.config.local.lua (checked in as a worked example)
@@ -73,8 +73,8 @@ return {
 ```
 
 - This file is checked into the resource as a worked example, not a template you must copy: it currently only reinstates the already-true default `Config.GarbageDepotRoute = true`.
-- It is how kora_lib's config editor persists any value you change in-game back to disk, keyed by the top-level global name (`Config`, `Mechanic`, `Garbage`, `Recycle`, `Tow`, `Cctv`) and, for taxi, by the fields `taxi/shared.lua` itself registers on `Taxi` (see the Taxi section below).
-- Only `Config` and `Taxi` register individual fields with kora_lib's typed config editor in this resource's source. `Cctv`, `Garbage`, `Mechanic`, `Recycle` and `Tow` are plain Lua tables with no `config.*` calls of their own — the generic `Kora.config.adopt` call in `init.lua` can still read overrides for them from `businesses.config.local.lua` by table name, but there is no in-editor UI generated for their individual fields; edit `jobs/<name>/shared.lua` directly for those, or hand-write the override file.
+- It is how kora_lib's config editor persists any value you change in-game back to disk, keyed by the top-level global name (`Config`, `Bus`, `Mechanic`, `Garbage`, `Recycle`, `Tow`, `Cctv`) and, for taxi, by the fields `taxi/shared.lua` itself registers on `Taxi` (see the Taxi section below).
+- Only `Config` and `Taxi` register individual fields with kora_lib's typed config editor in this resource's source. `Bus`, `Cctv`, `Garbage`, `Mechanic`, `Recycle` and `Tow` are plain Lua tables with no `config.*` calls of their own — the generic `Kora.config.adopt` call in `init.lua` can still read overrides for them from `businesses.config.local.lua` by table name, but there is no in-editor UI generated for their individual fields; edit `jobs/<name>/shared.lua` directly for those, or hand-write the override file.
 
 ## Requirements
 
@@ -85,12 +85,12 @@ Declared in `fxmanifest.lua`:
 - [kora_core](https://github.com/KoraFiveM/kora_core) - player data, jobs, money, items, the `removestand` command helper.
 - [kora_inventory](https://github.com/KoraFiveM/kora_inventory) - item rewards, item removal and the usable CCTV laptop.
 - [kora_banking](https://github.com/KoraFiveM/kora_banking) - CCTV society account charges and payouts.
-- [kora_skills](https://github.com/KoraFiveM/kora_skills) - skill levels for the CCTV hack and the hotdog job.
+- [kora_skills](https://github.com/KoraFiveM/kora_skills) - skill levels for the CCTV hack, the hotdog job and bus driving (route unlocks, pay and XP).
 
 Used at runtime but not declared as dependencies:
 
-- [kora_target](https://github.com/KoraFiveM/kora_target) - target options for the mechanic, garbage, recycle and tow jobs.
-- [kora_vehiclekeys](https://github.com/KoraFiveM/kora_vehiclekeys) - keys for the garbage truck (`GARBAGE`) and the tow flatbed (`TOW`).
+- [kora_target](https://github.com/KoraFiveM/kora_target) - target options for the mechanic, garbage, recycle, tow and bus jobs.
+- [kora_vehiclekeys](https://github.com/KoraFiveM/kora_vehiclekeys) - keys for the garbage truck (`GARBAGE`), the tow flatbed (`TOW`) and route buses (`BUS` plus five digits).
 - `kora_voice` (optional) - the CCTV hack fires the local server event `kora_voice:server:bucketChanged` when it moves a player between routing buckets.
 
 ## After installing
@@ -110,6 +110,6 @@ businesses.config.local.lua saved configuration overrides
 jobs/<job>/shared.lua       per-job configuration (hotdog uses config.lua)
 jobs/<job>/client.lua       client logic
 jobs/<job>/server.lua       server logic (never sent to clients)
-locales/en.lua              recycle and hotdog strings
+locales/en.lua              job strings (other languages fall back to English)
 tests/                      offline Lua tests and kora_qa checklist scenarios
 ```

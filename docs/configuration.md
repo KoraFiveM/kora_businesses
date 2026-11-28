@@ -23,6 +23,7 @@ Configuration is split into a global file (`config.lua`) that decides which jobs
 | `garbage` | `jobs/garbage/*` |
 | `recycle` | `jobs/recycle/*`, including the client-side `sales.lua` |
 | `tow` | `jobs/tow/*` |
+| `bus` | `jobs/bus/*` |
 | `cctv` | `jobs/cctv/*` |
 
 ```lua
@@ -36,7 +37,7 @@ Config.businesses = {
             shared = { 'jobs/mechanic/shared.lua' },
         },
     },
-    -- taxi, garbage, recycle, tow, cctv ...
+    -- taxi, garbage, recycle, tow, bus, cctv ...
 }
 ```
 
@@ -53,6 +54,7 @@ Client files must also be listed under `files` in `fxmanifest.lua`, because clie
 | Garbage | `Garbage` | `jobs/garbage/shared.lua` | [Garbage configuration](./features/garbage.md#configuration) |
 | Recycle | `Recycle` | `jobs/recycle/shared.lua` | [Recycle configuration](./features/recycle.md#configuration) |
 | Tow | `Tow` | `jobs/tow/shared.lua` | [Tow configuration](./features/tow.md#configuration) |
+| Bus | `Bus` | `jobs/bus/shared.lua` | [Bus configuration](./features/bus.md#configuration) |
 | CCTV | `Cctv` | `jobs/cctv/shared.lua` | [CCTV configuration](./features/cctv.md#configuration) |
 | Hotdog | `Hotdog` | `jobs/hotdog/config.lua` | [Hotdog configuration](./features/hotdog.md#configuration) |
 
@@ -60,7 +62,7 @@ Some values are hard-coded in server files rather than configurable (for example
 
 ## Overrides
 
-Each loaded job stores its table in the global `Globals` table (`Globals.Config`, `Globals.Mechanic`, `Globals.Taxi`, `Globals.Garbage`, `Globals.Recycle`, `Globals.Tow`, `Globals.Cctv`). After all jobs have loaded, `init.lua` passes every table in `Globals` to `Kora.config.adopt` with `fileName = 'businesses.config.local.lua'`. This registers the values with the kora_lib configuration system, which reads overrides from that file on the server and writes to it when settings are saved.
+Each loaded job stores its table in the global `Globals` table (`Globals.Config`, `Globals.Mechanic`, `Globals.Taxi`, `Globals.Garbage`, `Globals.Recycle`, `Globals.Tow`, `Globals.Bus`, `Globals.Cctv`). After all jobs have loaded, `init.lua` passes every table in `Globals` to `Kora.config.adopt` with `fileName = 'businesses.config.local.lua'`. This registers the values with the kora_lib configuration system, which reads overrides from that file on the server and writes to it when settings are saved.
 
 The override file returns a table keyed by the same names:
 
@@ -83,4 +85,4 @@ Notes:
 
 ## Locales
 
-`locales/en.lua` holds strings for the recycle and hotdog jobs, read with `Kora.lang('recycle.text.sell')`-style keys. Mechanic, garbage, taxi, tow and CCTV messages are written directly in their Lua files.
+`locales/en.lua` holds each job's strings under its own key (for example `bus`, `garbage` and `recycle`), read with `Kora.lang('recycle.text.sell')`-style keys. Other locale files fall back to English for any missing key.

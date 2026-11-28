@@ -3,6 +3,7 @@
   "standardsRevision": "2026-11-12.2",
   "realms": {
     "client": [
+      "jobs/bus/client.lua",
       "jobs/cctv/client.lua",
       "jobs/garbage/client.lua",
       "jobs/hotdog/client.lua",
@@ -12,6 +13,7 @@
       "jobs/tow/client.lua"
     ],
     "server": [
+      "jobs/bus/server.lua",
       "jobs/cctv/server.lua",
       "jobs/garbage/server.lua",
       "jobs/hotdog/server.lua",
@@ -25,6 +27,7 @@
       "businesses.config.local.lua",
       "config.lua",
       "init.lua",
+      "jobs/bus/shared.lua",
       "jobs/cctv/shared.lua",
       "jobs/garbage/shared.lua",
       "jobs/hotdog/config.lua",
@@ -39,6 +42,8 @@
       "fxmanifest.lua"
     ],
     "test": [
+      "tests/bus-client.lua",
+      "tests/bus.lua",
       "tests/cctv.lua",
       "tests/garbage.lua",
       "tests/hotdog.lua",
