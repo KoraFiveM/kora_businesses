@@ -42,6 +42,8 @@ files {
     'jobs/recycle/sales.lua',
     'jobs/tow/client.lua',
     'jobs/tow/shared.lua',
+    'jobs/bus/client.lua',
+    'jobs/bus/shared.lua',
     'jobs/cctv/client.lua',
     'jobs/cctv/shared.lua',
     'docs/**.md',

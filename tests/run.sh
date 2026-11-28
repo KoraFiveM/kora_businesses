@@ -2,6 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 lua test/no_raw_print.lua
+lua tests/bus.lua
+lua tests/bus-client.lua
 lua tests/cctv.lua
 lua tests/garbage.lua
 lua tests/recycle.lua

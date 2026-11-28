@@ -101,7 +101,7 @@ Pays cash via `exports.kora_core:addMoney`, priced randomly within `Hotdog.Stock
 
 ### Limits and related APIs
 
-Because `jobs/hotdog/config.lua` is never required by `config.lua`'s boot loop, the global `Hotdog` table (and `Globals.Hotdog`) does not exist at runtime unless you add the job to `Config.enable` yourself. Every behavior described here is read from source, not observed running.
+Because `jobs/hotdog/config.lua` is never required by `config.lua`'s boot loop, the global `Hotdog` table (and `Globals.Hotdog`) does not exist at runtime unless you add the job to `Config.businesses` yourself. Every behavior described here is read from source, not observed running.
 
 ### Related guides
 

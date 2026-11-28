@@ -82,6 +82,19 @@ All internal; triggered by the garbage client.
 | `qb-garbagejob:returnTruck` | vehicle `netId` | Pays the route and deletes the truck when all stops are done and the truck is back at the depot. |
 | `qb-garbagejob:cancel` | none | Cancels the route and deletes the truck. |
 
+## Bus
+
+All internal; triggered by the bus client. Each returns a result table, or `false, reason`.
+
+| Callback | Arguments | Purpose |
+| --- | --- | --- |
+| `kora_businesses:bus:start` | route `id` | Checks job, level and distance, spawns the route vehicle and gives keys. |
+| `kora_businesses:bus:arrive` | stop index | Opens the doors at the current stop (driver seat, within `Bus.StopRadius`, stopped) and rolls passengers. |
+| `kora_businesses:bus:depart` | stop index | After the dwell time, pays the stop, awards XP and moves to the next stop. |
+| `kora_businesses:bus:finish` | none | After the last stop, pays the completion bonus at the depot and deletes the bus. |
+| `kora_businesses:bus:cancel` | none | Ends the route and deletes the bus. |
+| `kora_businesses:bus:status` | none | Returns the driver's level, multiplier and current route. |
+
 ## Recycle
 
 All internal; triggered by the recycle client.
@@ -126,8 +139,8 @@ These are only registered when the hotdog job is loaded. See [Hotdog](./features
 
 | Event | Side | Used by |
 | --- | --- | --- |
-| `QBCore:Client:OnPlayerLoaded` | client | garbage, tow, hotdog (blips and cached player data) |
-| `QBCore:Client:OnJobUpdate` | client | garbage (cancels the route when leaving the job), tow (blip) |
+| `QBCore:Client:OnPlayerLoaded` | client | garbage, tow, bus, hotdog (blips and cached player data) |
+| `QBCore:Client:OnJobUpdate` | client | garbage and bus (cancel the route when leaving the job), tow (blip) |
 | `QBCore:Client:OnPlayerUpdated` | client | hotdog |
 | `QBCore:Server:OnPlayerUnload` | server | taxi, recycle (clear session state) |
 | `playerDropped` | server | all jobs (clear session state; CCTV restores the routing bucket) |

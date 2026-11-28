@@ -16,6 +16,7 @@ sidebar_position: 7
 | Garbage | job name `garbage` (hard-coded) | not checked | none |
 | Recycle | none - any player can work in the warehouse | client-side "Toggle Duty" only, not kora_core duty | none |
 | Tow | job name `tow` (hard-coded), checked when pulling out the flatbed | not checked | none |
+| Bus | job name equals `Bus.Job` (`bus`), checked at route start and at every stop; route `level` checked against the `Bus.Skill` (`busdriving`) kora_skills level | not checked | none |
 | CCTV engineer actions | job name equals `Cctv.job` (`cctv`) | required when `Cctv.requireOnDuty` is `true` | at least `Cctv.minimumEngineerGrade` (`0`) |
 | CCTV call-out request (business) | requester's job name equals the `business` they request for | not checked | none |
 | CCTV call-out request (residential) | `citizenid` must be the requester's own | not applicable | none |
