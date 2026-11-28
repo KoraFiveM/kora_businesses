@@ -7,7 +7,7 @@ sidebar_position: 2
 
 An NPC taxi job: spawn a cab at the depot, pick up a passenger at a random location, drive them to a random destination and get paid cash.
 
-Files: `jobs/taxi/shared.lua` (config), `jobs/taxi/client.lua`, `jobs/taxi/server.lua`. Enabled by `Config.Taxi`.
+Files: `jobs/taxi/shared.lua` (config), `jobs/taxi/client.lua`, `jobs/taxi/server.lua`. Enabled by the `taxi` entry in `Config.businesses`.
 
 ## Usage
 

@@ -7,7 +7,7 @@ sidebar_position: 3
 
 A garbage collection route job: take a truck from the depot, empty a random set of bins, and return the truck to get paid.
 
-Files: `jobs/garbage/shared.lua` (config), `jobs/garbage/client.lua`, `jobs/garbage/server.lua`. Enabled by `Config.Garbage`. Requires the `garbage` job (hard-coded name).
+Files: `jobs/garbage/shared.lua` (config), `jobs/garbage/client.lua`, `jobs/garbage/server.lua`. Enabled by the `garbage` entry in `Config.businesses`. Requires the `garbage` job (hard-coded name).
 
 ## Usage
 

@@ -7,7 +7,7 @@ sidebar_position: 5
 
 A tow job: take a flatbed from the tow yard, collect marked vehicles and bring them back, then store the flatbed to get paid.
 
-Files: `jobs/tow/shared.lua` (config), `jobs/tow/client.lua`, `jobs/tow/server.lua`. Enabled by `Config.Tow`. Requires the `tow` job (hard-coded name).
+Files: `jobs/tow/shared.lua` (config), `jobs/tow/client.lua`, `jobs/tow/server.lua`. Enabled by the `tow` entry in `Config.businesses`. Requires the `tow` job (hard-coded name).
 
 ## Usage
 

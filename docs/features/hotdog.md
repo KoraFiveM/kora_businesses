@@ -5,9 +5,9 @@ sidebar_position: 7
 
 # Hotdog (not loaded)
 
-The source tree contains a hotdog stand job in `jobs/hotdog/` (`config.lua`, `client.lua`, `server.lua`), but it is **not loaded**: there is no hotdog entry in `Config.enable` in the resource's `config.lua`, and the hotdog files are not listed under `files` in `fxmanifest.lua`. Nothing on this page is active on a server running the resource as shipped, including the `/removestand` command and the `G` keybind.
+The source tree contains a hotdog stand job in `jobs/hotdog/` (`config.lua`, `client.lua`, `server.lua`), but it is **not loaded**: there is no hotdog entry in `Config.businesses` in the resource's `config.lua`, and the hotdog files are not listed under `files` in `fxmanifest.lua`. Nothing on this page is active on a server running the resource as shipped, including the `/removestand` command and the `G` keybind.
 
-Enabling it would require code changes (a `Config.enable` entry loading `jobs/hotdog/config.lua` as shared, plus the server and client files, and adding the client and config files to the manifest `files`). This page describes what the code does so that the work can be judged.
+Enabling it would require code changes (a `Config.businesses` entry loading `jobs/hotdog/config.lua` as shared, plus the server and client files, and adding the client and config files to the manifest `files`). This page describes what the code does so that the work can be judged.
 
 ## What the code does
 

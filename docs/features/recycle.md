@@ -7,7 +7,7 @@ sidebar_position: 4
 
 A recycling warehouse open to every player: clock in, carry packages from pallets to the drop point for random materials, and sell materials to a ped.
 
-Files: `jobs/recycle/shared.lua` (config), `jobs/recycle/client.lua`, `jobs/recycle/sales.lua` (client sell ped and UI), `jobs/recycle/server.lua`. Enabled by `Config.Recycle`. Strings come from `locales/en.lua` (`recycle.*`).
+Files: `jobs/recycle/shared.lua` (config), `jobs/recycle/client.lua`, `jobs/recycle/sales.lua` (client sell ped and UI), `jobs/recycle/server.lua`. Enabled by the `recycle` entry in `Config.businesses`. Strings come from `locales/en.lua` (`recycle.*`).
 
 ## Usage
 

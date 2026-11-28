@@ -7,7 +7,7 @@ sidebar_position: 6
 
 CCTV is a job for installing and servicing security systems. The CCTV company (the `Cctv.job` society) owns the installations recorded in the database, while customer businesses or homeowners pay for call-outs and repairs. The job also provides skill-check based hacking and repair checks against system IDs.
 
-Files: `jobs/cctv/shared.lua` (config), `jobs/cctv/client.lua`, `jobs/cctv/server.lua`. Enabled by `Config.Cctv`. The CCTV client has no authority of its own: every action goes through server callbacks, which phone or management resources can also call (see [Events and callbacks](../events.md#cctv-callbacks)).
+Files: `jobs/cctv/shared.lua` (config), `jobs/cctv/client.lua`, `jobs/cctv/server.lua`. Enabled by the `cctv` entry in `Config.businesses`. The CCTV client has no authority of its own: every action goes through server callbacks, which phone or management resources can also call (see [Events and callbacks](../events.md#cctv-callbacks)).
 
 ## Requirements
 

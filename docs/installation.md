@@ -28,37 +28,35 @@ Kora Businesses bundles several independent gig-style player jobs on one resourc
    ensure kora_businesses
    ```
 
-4. **Pick which jobs run** — Open `config.lua`. Six boolean flags (`Config.Mechanic`, `Config.Taxi`, `Config.Garbage`, `Config.Recycle`, `Config.Tow`, `Config.Cctv`, all `true` by default) each gate one entry of `Config.enable`, a list of `{ name, enabled, filepaths = { server, client, shared } }` tables.
+4. **Pick which jobs run**: open `config.lua`. `Config.businesses` is a list of `{ name, enabled, filepaths = { server, client, shared } }` tables, one per job. Every shipped entry has `enabled = true`; set an entry's `enabled` to `false` to turn that job off.
 
-   ```lua title="config.lua" {8}
+   ```lua title="config.lua"
    -- config.lua
-   Config.Mechanic = true
-   Config.Taxi = true
-   Config.Garbage = true
-   Config.Recycle = true
-   Config.Tow = true
-   Config.Cctv = true
-   Config.enable = {
-       { name = 'mechanic', enabled = Config.Mechanic, filepaths = {
-           server = { 'jobs/mechanic/server.lua' },
-           client = { 'jobs/mechanic/client.lua' },
-           shared = { 'jobs/mechanic/shared.lua' },
-       } },
+   Config.businesses = {
+       {
+           name = 'mechanic',
+           enabled = true,
+           filepaths = {
+               server = { 'jobs/mechanic/server.lua' },
+               client = { 'jobs/mechanic/client.lua' },
+               shared = { 'jobs/mechanic/shared.lua' },
+           },
+       },
        -- taxi, garbage, recycle, tow, cctv follow the same shape.
        -- hotdog has no entry here: see "The hotdog job is not wired up" below.
    }
    ```
 
-5. **How a job actually loads** — At the bottom of `config.lua`, a loop walks `Config.enable`: for every entry whose `enabled` is true it calls `Kora.require.current(path)` (kora_lib's loader) on the entry's `shared` paths, then on `server` paths on the server or `client` paths on the client. A disabled entry just prints `[jobs] <name> is disabled, skipping` and nothing under `jobs/<name>/` is loaded at all — no globals, no callbacks, no database schema.
+5. **How a job actually loads**: at the bottom of `config.lua`, a loop walks `Config.businesses`. For every entry whose `enabled` is true it calls `Kora.require.current(path)` (kora_lib's loader) on the entry's `shared` paths, then on `server` paths on the server or `client` paths on the client. A disabled entry logs `jobs.disabled_skipped` ("Job is disabled, skipping", with the job name) through `Kora.logging.info`, and nothing under `jobs/<name>/` is loaded at all: no globals, no callbacks, no database schema.
 
 6. **Client file exposure** — The manifest's `files` block lists each `jobs/<job>/client.lua` and `jobs/<job>/shared.lua` explicitly (FiveM globs do not expand `*` in a directory segment; `fxmanifest.lua:34-35`), plus `jobs/recycle/sales.lua`, for client download, plus `locales/**.lua`, `docs/**.md` and `init.lua`. `jobs/*/server.lua` is deliberately left out of `files`: the server only reads it from disk through `Kora.require.current`, and it is never shipped to clients.
 
 ## The hotdog job is not wired up
 
-`jobs/hotdog/` has a full client, server and `config.lua` (the `Hotdog` table), but `Config.enable` in `config.lua` has no entry for it and there is no `Config.Hotdog` flag. Nothing in the resource's boot path requires `jobs/hotdog/config.lua`, `jobs/hotdog/server.lua` or `jobs/hotdog/client.lua`.
+`jobs/hotdog/` has a full client, server and `config.lua` (the `Hotdog` table), but `Config.businesses` in `config.lua` has no entry for it. Nothing in the resource's boot path requires `jobs/hotdog/config.lua`, `jobs/hotdog/server.lua` or `jobs/hotdog/client.lua`.
 
 - As shipped, the hotdog vendor job is inactive: the `Hotdog` global is never populated, its callbacks (`qb-hotdogjob:*`) are never registered, and its locale strings and `/removestand` command never run.
-- To enable it yourself you would need to add an entry to `Config.enable` (name `hotdog`, its own `filepaths.server/client/shared`) and require `jobs/hotdog/config.lua` as a shared script — this is not done anywhere in the source read for this page, so treat enabling it as unverified: test it before relying on it.
+- To enable it yourself you would need to add an entry to `Config.businesses` (name `hotdog`, its own `filepaths.server/client/shared`) and require `jobs/hotdog/config.lua` as a shared script — this is not done anywhere in the source read for this page, so treat enabling it as unverified: test it before relying on it.
 - The rest of this page documents the hotdog job's code as written, but flags every section of it as currently unreachable in a stock install.
 
 ## Local config overrides
@@ -69,14 +67,14 @@ Kora Businesses bundles several independent gig-style player jobs on one resourc
 -- businesses.config.local.lua (checked in as a worked example)
 return {
     ["Config"] = {
-        ["Taxi"] = true,
+        ["GarbageDepotRoute"] = true,
     },
 }
 ```
 
-- This file is checked into the resource as a worked example, not a template you must copy: it currently only reinstates the already-true default `Config.Taxi = true`.
+- This file is checked into the resource as a worked example, not a template you must copy: it currently only reinstates the already-true default `Config.GarbageDepotRoute = true`.
 - It is how kora_lib's config editor persists any value you change in-game back to disk, keyed by the top-level global name (`Config`, `Mechanic`, `Garbage`, `Recycle`, `Tow`, `Cctv`) and, for taxi, by the fields `taxi/shared.lua` itself registers on `Taxi` (see the Taxi section below).
-- Only `Config` (job on/off flags) and `Taxi` register individual fields with kora_lib's typed config editor in this resource's source. `Cctv`, `Garbage`, `Mechanic`, `Recycle` and `Tow` are plain Lua tables with no `config.*` calls of their own — the generic `Kora.config.adopt` call in `init.lua` can still read overrides for them from `businesses.config.local.lua` by table name, but there is no in-editor UI generated for their individual fields; edit `jobs/<name>/shared.lua` directly for those, or hand-write the override file.
+- Only `Config` and `Taxi` register individual fields with kora_lib's typed config editor in this resource's source. `Cctv`, `Garbage`, `Mechanic`, `Recycle` and `Tow` are plain Lua tables with no `config.*` calls of their own — the generic `Kora.config.adopt` call in `init.lua` can still read overrides for them from `businesses.config.local.lua` by table name, but there is no in-editor UI generated for their individual fields; edit `jobs/<name>/shared.lua` directly for those, or hand-write the override file.
 
 ## Requirements
 
@@ -106,7 +104,7 @@ Used at runtime but not declared as dependencies:
 
 ```text
 fxmanifest.lua              resource manifest
-config.lua                  job toggles (Config.enable) and job loader
+config.lua                  job list (Config.businesses) and job loader
 init.lua                    registers job config tables with Kora.config.adopt
 businesses.config.local.lua saved configuration overrides
 jobs/<job>/shared.lua       per-job configuration (hotdog uses config.lua)

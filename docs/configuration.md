@@ -11,22 +11,25 @@ Configuration is split into a global file (`config.lua`) that decides which jobs
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Config.Mechanic` | boolean | `true` | Load the mechanic job (`jobs/mechanic`). |
-| `Config.Taxi` | boolean | `true` | Load the taxi job (`jobs/taxi`). |
-| `Config.Garbage` | boolean | `true` | Load the garbage job (`jobs/garbage`). |
-| `Config.Recycle` | boolean | `true` | Load the recycle job (`jobs/recycle`, including `sales.lua`). |
-| `Config.Tow` | boolean | `true` | Load the tow job (`jobs/tow`). |
-| `Config.Cctv` | boolean | `true` | Load the CCTV job (`jobs/cctv`). |
 | `Config.GarbageDepotRoute` | boolean | `true` | Garbage job: set a GPS route to the depot blip once every stop is done. |
-| `Config.enable` | list | see below | Loader table. Each entry has `name`, `enabled` and `filepaths` with `server`, `client` and `shared` file lists. |
+| `Config.businesses` | list | see below | Job list and loader table. Each entry has `name`, `enabled` and `filepaths` with `server`, `client` and `shared` file lists. |
 
-`Config.enable` is evaluated when `config.lua` runs: for every enabled entry the shared files are loaded, then the server files on the server and the client files on clients (via `Kora.require.current`). Disabled jobs print `[jobs] <name> is disabled, skipping` to the console.
+`Config.businesses` is evaluated when `config.lua` runs. For every entry with `enabled = true`, the shared files are loaded, then the server files on the server and the client files on clients (via `Kora.require.current`). Disabled jobs are logged as `jobs.disabled_skipped` through `Kora.logging.info`. Every shipped entry is enabled; set `enabled = false` on an entry to turn that job off.
+
+| Entry `name` | Files loaded |
+| --- | --- |
+| `mechanic` | `jobs/mechanic/*` |
+| `taxi` | `jobs/taxi/*` |
+| `garbage` | `jobs/garbage/*` |
+| `recycle` | `jobs/recycle/*`, including the client-side `sales.lua` |
+| `tow` | `jobs/tow/*` |
+| `cctv` | `jobs/cctv/*` |
 
 ```lua
-Config.enable = {
+Config.businesses = {
     {
         name = 'mechanic',
-        enabled = Config.Mechanic,
+        enabled = true,
         filepaths = {
             server = { 'jobs/mechanic/server.lua' },
             client = { 'jobs/mechanic/client.lua' },
@@ -37,7 +40,7 @@ Config.enable = {
 }
 ```
 
-There is no hotdog entry in `Config.enable`, so the hotdog job is never loaded. See [Hotdog](./features/hotdog.md).
+There is no hotdog entry in `Config.businesses`, so the hotdog job is never loaded. See [Hotdog](./features/hotdog.md).
 
 Client files must also be listed under `files` in `fxmanifest.lua`, because clients can only load files that are shipped to them. Server files must never be listed there.
 
@@ -64,7 +67,7 @@ The override file returns a table keyed by the same names:
 ```lua
 return {
     ["Config"] = {
-        ["Taxi"] = true,
+        ["GarbageDepotRoute"] = true,
     },
     ["Garbage"] = {
         ["MinStops"] = 3,
@@ -75,7 +78,7 @@ return {
 Notes:
 
 - Adoption mutates the job tables in place, so overrides of job values (for example `Garbage.MinStops`) are seen by code that reads them at runtime.
-- The job toggles (`Config.Mechanic`, `Config.Taxi`, ...) are copied into `Config.enable` and the jobs are loaded before `init.lua` runs. Changing a toggle through the override file therefore does not change which jobs were loaded; edit `config.lua` to enable or disable a job.
+- Jobs are loaded from `Config.businesses` before `init.lua` runs. Changing an entry through the override file therefore does not change which jobs were loaded; edit `enabled` in `config.lua` to turn a job on or off.
 - The taxi job also calls `Kora.config.adopt` on its own `Taxi` table (with field labels and descriptions) before the resource-wide adoption runs. See [Taxi](./features/taxi.md#configuration).
 
 ## Locales
