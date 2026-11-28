@@ -1,17 +1,13 @@
 Config = {}
 Globals = {}
 
-Config.Mechanic = true
-Config.Taxi = true
-Config.Garbage = true
-Config.Recycle = true
-Config.Tow = true
-Config.Cctv = true
+
 Config.GarbageDepotRoute = true -- Garbage job: set a GPS route to the depot blip once every stop is done.
-Config.enable = {
+
+Config.businesses = {
     {
         name = 'mechanic',
-        enabled = Config.Mechanic,
+        enabled = true,
         filepaths = {
             server = { 'jobs/mechanic/server.lua' },
             client = { 'jobs/mechanic/client.lua' },
@@ -20,7 +16,7 @@ Config.enable = {
     },
     {
         name = 'taxi',
-        enabled = Config.Taxi,
+        enabled = true,
         filepaths = {
             server = { 'jobs/taxi/server.lua' },
             client = { 'jobs/taxi/client.lua' },
@@ -29,7 +25,7 @@ Config.enable = {
     },
     {
         name = 'garbage',
-        enabled = Config.Garbage,
+        enabled = true,
         filepaths = {
             server = { 'jobs/garbage/server.lua' },
             client = { 'jobs/garbage/client.lua' },
@@ -38,7 +34,7 @@ Config.enable = {
     },
     {
         name = 'recycle',
-        enabled = Config.Recycle,
+        enabled = true,
         filepaths = {
             server = { 'jobs/recycle/server.lua' },
             client = { 'jobs/recycle/client.lua', 'jobs/recycle/sales.lua' },
@@ -47,7 +43,7 @@ Config.enable = {
     },
     {
         name = 'tow',
-        enabled = Config.Tow,
+        enabled = true,
         filepaths = {
             server = { 'jobs/tow/server.lua' },
             client = { 'jobs/tow/client.lua' },
@@ -56,7 +52,7 @@ Config.enable = {
     },
     {
         name = 'cctv',
-        enabled = Config.Cctv,
+        enabled = true,
         filepaths = {
             server = { 'jobs/cctv/server.lua' },
             client = { 'jobs/cctv/client.lua' },
@@ -74,7 +70,7 @@ end
 
 local isServer = IsDuplicityVersion()
 
-for _, job in ipairs(Config.enable) do
+for _, job in ipairs(Config.businesses) do
     if job.enabled then
         local paths = job.filepaths or {}
         requireAll(paths.shared)

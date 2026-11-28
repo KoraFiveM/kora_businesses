@@ -7,7 +7,7 @@ sidebar_position: 1
 
 The mechanic job adds four vehicle services, offered as `kora_target` options on every vehicle, and a passive damage system that runs on the driver's client.
 
-Files: `jobs/mechanic/shared.lua` (config), `jobs/mechanic/client.lua`, `jobs/mechanic/server.lua`. Enabled by `Config.Mechanic`.
+Files: `jobs/mechanic/shared.lua` (config), `jobs/mechanic/client.lua`, `jobs/mechanic/server.lua`. Enabled by the `mechanic` entry in `Config.businesses`.
 
 ## Usage
 
