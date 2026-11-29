@@ -3,6 +3,7 @@ Hotdog.StandDeposit = 250
 
 Hotdog.Skill = 'cooking'
 Hotdog.SaleDistance = 4.0
+Hotdog.PedCooldown = 30000 -- ms before the same ped can buy again; false disables the buyer checks
 Hotdog.PrepareXp = { common = 1, rare = 2, exotic = 3 }
 Hotdog.SaleXp = { common = 1, rare = 2, exotic = 3 }
 

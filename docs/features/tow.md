@@ -26,6 +26,8 @@ Files: `jobs/tow/shared.lua` (config), `jobs/tow/client.lua`, `jobs/tow/server.l
 | --- | --- | --- | --- |
 | `Vehicles` | string | `'flatbed'` | Flatbed model. |
 | `payPerVehicle` | integer | `100` | Bank pay per delivered vehicle. |
+| `maxPerRun` | integer | `10` | Most vehicles paid per truck taken out. |
+| `validateRuns` | boolean | `true` | Requires plausible travel time between stops and applies `maxPerRun`. Set `false` for the old behaviour. |
 | `Locations.vehicle.coords` | `vector3` | `vector3(489.65, -1331.82, 29.33)` | Tow yard interaction, blip and delivery point. |
 | `Locations.vehicle.spawncoords` | `vector3` | `vector3(489.65, -1331.82, 29.33)` | Flatbed spawn position. |
 | `Locations.towspots` | list | 40 spots | Each entry has `model` (vehicle to tow) and `coords` (`vector3`). |

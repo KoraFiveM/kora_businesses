@@ -12,6 +12,8 @@ Files: `jobs/taxi/shared.lua` (config), `jobs/taxi/client.lua`, `jobs/taxi/serve
 ## Usage
 
 1. Go to the depot interaction at `Taxi.parkLocation` (a `Kora.interact` box zone) and choose **Spawn Taxi**. A `taxi` vehicle with the plate `TAXI` is created and you are warped into the driver seat.
+> Server checks: the driver must be in a vehicle and the trip needs plausible travel time. Set `Taxi.validateTrips = false` to disable them.
+
 2. The client asks the server for a fare (`qb-taxi:getPickupLocation`). The server only answers for players whose job is `Taxi.jobRequired`; otherwise you get "You must be on duty as a taxi driver." and the taxi is removed.
 3. A random passenger ped from `Taxi.Peds` waits at a random `Taxi.PickUp` location, and a waypoint is set.
 4. Drive into the 5 m pickup zone. The passenger gets into a free seat; the server checks that you are within 5 m of the pickup. A waypoint is set to the destination.

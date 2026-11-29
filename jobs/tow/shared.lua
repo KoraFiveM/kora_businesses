@@ -1,6 +1,8 @@
 Tow = {}
 Tow.Vehicles = 'flatbed'
 Tow.payPerVehicle = 100
+Tow.maxPerRun = 10 -- vehicles that can be paid per truck taken out
+Tow.validateRuns = true -- false skips the travel-time and per-run checks
 Tow.Locations = {
     vehicle = {
         coords = vector3(489.65, -1331.82, 29.33),

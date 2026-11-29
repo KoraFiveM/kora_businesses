@@ -1,5 +1,14 @@
 local towDrivers = {}
 
+-- Run checks (Tow.validateRuns): a run needs plausible travel time between stops and is capped.
+-- Set Tow.validateRuns = false to disable.
+local MAX_SPEED = 45.0 -- m/s, a generous ceiling for a flatbed
+
+local function travelTimeElapsed(driver, from, to)
+    local needed = #(vector3(from.x, from.y, from.z) - vector3(to.x, to.y, to.z)) / MAX_SPEED * 1000
+    return GetGameTimer() - driver.lastStopAt >= needed
+end
+
 local function getNewLocation()
     return math.random(1, #Tow.Locations.towspots)
 end
@@ -19,7 +28,9 @@ Kora.callback.register('qb-tow:server:TakeOutVehicle', function(source)
     towDrivers[source] = {
         location = getNewLocation(),
         droppedOff = 0,
-        hasPickedUp = false
+        hasPickedUp = false,
+        lastStopAt = GetGameTimer(),
+        lastStop = Tow.Locations.vehicle.coords,
     }
 
     return towDrivers[source]
@@ -34,7 +45,18 @@ Kora.callback.register('qb-tow:server:pickUp', function(source)
         return false
     end
 
-    towDrivers[source].hasPickedUp = true
+    local driver = towDrivers[source]
+    if Tow.validateRuns ~= false then
+        if not Kora.guard.rate(source, 'tow:pickUp', 6, 10000) then return false end
+        if not travelTimeElapsed(driver, driver.lastStop, coords) then
+            Kora.guard.violation(source, 'tow.pickup_time')
+            return false
+        end
+    end
+
+    driver.hasPickedUp = true
+    driver.lastStopAt = GetGameTimer()
+    driver.lastStop = coords
     return true
 end)
 
@@ -44,7 +66,19 @@ Kora.callback.register('qb-tow:server:DropOff', function(source)
     assert(towDrivers[source].hasPickedUp, "Player has not picked up a vehicle")
     assert(Kora.distance.player(source, Tow.Locations.vehicle.coords, 10.0), "Player is too far from the tow yard")
 
-    towDrivers[source].hasPickedUp = false
+    local driver = towDrivers[source]
+    if Tow.validateRuns ~= false then
+        if not Kora.guard.rate(source, 'tow:dropOff', 6, 10000) then return false end
+        if not travelTimeElapsed(driver, driver.lastStop, Tow.Locations.vehicle.coords)
+            or driver.droppedOff >= Tow.maxPerRun then
+            Kora.guard.violation(source, 'tow.dropoff')
+            return false
+        end
+    end
+
+    driver.hasPickedUp = false
+    driver.lastStopAt = GetGameTimer()
+    driver.lastStop = Tow.Locations.vehicle.coords
     towDrivers[source].droppedOff = towDrivers[source].droppedOff + 1
     towDrivers[source].location = getNewLocation()
 
@@ -71,4 +105,8 @@ Kora.callback.register('qb-tow:server:ReturnVehicle', function(source)
     exports.kora_vehiclekeys:removeKeys(source, 'TOW')
 
     return true
+end)
+
+AddEventHandler('playerDropped', function()
+    towDrivers[source] = nil
 end)

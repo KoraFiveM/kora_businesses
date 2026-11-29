@@ -1,5 +1,6 @@
 local Stock = {}      -- Stock[citizenid] = { common = n, rare = n, exotic = n }
 local Working = {}    -- Working[citizenid] = true while the deposit is held
+local soldTo = {}     -- soldTo[citizenid:pedNetId] = ms of the last sale, one sale per ped per cooldown
 local Preparing = {}  -- Preparing[citizenid] = true while a prepare round is live, blocks overlap
 local function fail(msg)
     Kora.logging.warn('hotdog.action_refused', 'Hotdog action refused', { reason = tostring(msg) })
@@ -60,8 +61,8 @@ Kora.callback.register('qb-hotdogjob:stopWorking', function(src)
     if not cid or not p then return fail(Kora.lang('hotdog.error.player_not_found')) end
     if not Working[cid] then return fail(Kora.lang('hotdog.error.no_stand_found')) end
 
-    exports.kora_core:addMoney(src, 'bank', Hotdog.StandDeposit, 'hot dog deposit')
     clearWorkingState(cid)
+    exports.kora_core:addMoney(src, 'bank', Hotdog.StandDeposit, 'hot dog deposit')
     return true
 end)
 
@@ -106,10 +107,24 @@ Kora.callback.register('qb-hotdogjob:sell', function(src, netId, quality, amount
     local cid = citizenId(src)
     if not cid or not Working[cid] then return fail(Kora.lang('hotdog.error.no_stand_found')) end
 
-    local ped = NetworkGetEntityFromNetworkId(tonumber(netId) or 0)
+    if not Kora.guard.rate(src, 'hotdog:sell', 20, 10000) then return false end
+    netId = tonumber(netId)
+    local ped = netId and NetworkGetEntityFromNetworkId(netId) or 0
     local playerPed = GetPlayerPed(src)
     if ped == 0 or playerPed == 0 or #(GetEntityCoords(playerPed) - GetEntityCoords(ped)) > Hotdog.SaleDistance then
         return fail(Kora.lang('hotdog.error.too_far'))
+    end
+    -- The buyer must be an NPC ped, and each ped buys at most once per cooldown (disable with Hotdog.PedCooldown = false).
+    if Hotdog.PedCooldown ~= false then
+        if GetEntityType(ped) ~= 1 or IsPedAPlayer(ped) then
+            Kora.guard.violation(src, 'hotdog.buyer')
+            return false
+        end
+        local key = cid .. ':' .. netId
+        local now = GetGameTimer()
+        if soldTo[key] and now - soldTo[key] < Hotdog.PedCooldown then return fail(Kora.lang('hotdog.error.nothing_to_sell')) end
+        soldTo[key] = now
+        SetTimeout(Hotdog.PedCooldown, function() if soldTo[key] == now then soldTo[key] = nil end end)
     end
     amount = math.floor(tonumber(amount) or 0)
     local stock = Stock[cid]
