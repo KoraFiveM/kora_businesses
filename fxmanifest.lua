@@ -13,6 +13,7 @@ dependency 'kora_inventory'
 dependency 'kora_banking'
 dependency 'kora_skills'
 dependency 'kora_target'
+dependency 'kora_vehiclekeys'
 
 shared_scripts {
     '@kora_lib/init.lua',
