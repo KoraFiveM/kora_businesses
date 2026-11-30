@@ -29,6 +29,7 @@ Stock and the deposit state are held in memory per citizen and cleared when the 
 | `StandDeposit` | integer | `250` | Bank deposit taken on start and refunded on stop. |
 | `Skill` | string | `'cooking'` | kora_skills skill for levels and XP. |
 | `SaleDistance` | number | `4.0` | Maximum distance between the player and the buying ped (server check). |
+| `PedCooldown` | number or false | `30000` | Milliseconds before the same ped can buy again; the buyer must be an NPC ped. `false` restores the old behaviour. |
 | `PrepareXp` | table | `{ common = 1, rare = 2, exotic = 3 }` | XP per prepared unit by quality. |
 | `SaleXp` | table | `{ common = 1, rare = 2, exotic = 3 }` | XP per sold unit by quality. |
 | `batchSize` | function | see below | Units produced per successful preparation. |

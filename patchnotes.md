@@ -1,2 +1,3 @@
+- hardening: tow, taxi and hotdog jobs validate run timing, buyers and request rates; each behind a config flag (`Tow.validateRuns`, `Taxi.validateTrips`, `Hotdog.PedCooldown`)
 - 0.2.2
   - added version check

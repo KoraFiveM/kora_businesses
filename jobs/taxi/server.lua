@@ -21,21 +21,42 @@ Kora.callback.register('qb-taxi:getPickupLocation', function(source)
     return {pickup = pickup, dropoff = dropoff}
 end)
 
+-- Trip checks (Taxi.validateTrips): the driver must be in a vehicle, the trip needs plausible
+-- travel time between pickup and drop-off, and requests are rate limited. Set Taxi.validateTrips = false to disable.
+local MAX_SPEED = 45.0 -- m/s
+
+local function inVehicle(source)
+    return GetVehiclePedIsIn(GetPlayerPed(source), false) ~= 0
+end
+
 RegisterNetEvent('qb-taxi:pickup', function()
-    if not taxiPlayer(source) then return end
-    assert(currentTaxis[source], "No current taxi found for this source")
-    assert(Kora.distance.player(source, currentTaxis[source].pickup, 5.0), "Player is too far from the pickup location")
-    currentTaxis[source].pickupComplete = true
+    local src = source
+    if not taxiPlayer(src) or not currentTaxis[src] then return end
+    if Taxi.validateTrips ~= false and not Kora.guard.rate(src, 'taxi:trip', 6, 10000) then return end
+    if not Kora.guard.near(src, currentTaxis[src].pickup, 5.0) then return end
+    if Taxi.validateTrips ~= false and not inVehicle(src) then
+        Kora.guard.violation(src, 'taxi.pickup_vehicle')
+        return
+    end
+    currentTaxis[src].pickupComplete = true
+    currentTaxis[src].pickedUpAt = GetGameTimer()
 end)
 RegisterNetEvent('qb-taxi:dropOff', function()
-    if not taxiPlayer(source) then return end
-    assert(currentTaxis[source], "No current taxi found for this source")
-    assert(Kora.distance.player(source, currentTaxis[source].dropoff, 5.0), "Player is too far from the dropoff location")
-    assert(currentTaxis[source].pickupComplete, "Pickup has not been completed yet")
-    local pay = math.floor(currentTaxis[source].distance * 0.2)
-    exports.kora_core:addMoney(source, 'cash', pay)
-    currentTaxis[source] = nil
-    TriggerClientEvent('qb-taxi:client:spawnPickup', source)
+    local src = source
+    local trip = currentTaxis[src]
+    if not taxiPlayer(src) or not trip then return end
+    if Taxi.validateTrips ~= false and not Kora.guard.rate(src, 'taxi:trip', 6, 10000) then return end
+    if not Kora.guard.near(src, trip.dropoff, 5.0) or not trip.pickupComplete then return end
+    if Taxi.validateTrips ~= false then
+        if not inVehicle(src) or GetGameTimer() - trip.pickedUpAt < trip.distance / MAX_SPEED * 1000 then
+            Kora.guard.violation(src, 'taxi.dropoff')
+            return
+        end
+    end
+    local pay = math.floor(trip.distance * 0.2)
+    exports.kora_core:addMoney(src, 'cash', pay)
+    currentTaxis[src] = nil
+    TriggerClientEvent('qb-taxi:client:spawnPickup', src)
 end)
 
 AddEventHandler('playerDropped', function()

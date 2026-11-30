@@ -1,5 +1,6 @@
 Taxi = {
     jobRequired = 'taxi',
+    validateTrips = true, -- false skips the in-vehicle, travel-time and rate-limit checks
     Management = false, -- unused; current trips always pay the driver cash
     parkLocation = vector3(909.5, -177.35, 74.22), -- vehicle garage location
     PickUp = {
