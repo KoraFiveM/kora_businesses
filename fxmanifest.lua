@@ -48,7 +48,6 @@ files {
     'jobs/bus/shared.lua',
     'jobs/cctv/client.lua',
     'jobs/cctv/shared.lua',
-    '.workspace/docs/**.md',
     'init.lua'
 }
 

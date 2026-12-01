@@ -49,7 +49,7 @@ Kora Businesses bundles several independent gig-style player jobs on one resourc
 
 5. **How a job actually loads**: at the bottom of `config.lua`, a loop walks `Config.businesses`. For every entry whose `enabled` is true it calls `Kora.require.current(path)` (kora_lib's loader) on the entry's `shared` paths, then on `server` paths on the server or `client` paths on the client. A disabled entry logs `jobs.disabled_skipped` ("Job is disabled, skipping", with the job name) through `Kora.logging.info`, and nothing under `jobs/<name>/` is loaded at all: no globals, no callbacks, no database schema.
 
-6. **Client file exposure** — The manifest's `files` block lists each `jobs/<job>/client.lua` and `jobs/<job>/shared.lua` explicitly (FiveM globs do not expand `*` in a directory segment; `fxmanifest.lua:34-35`), plus `jobs/recycle/sales.lua`, for client download, plus `locales/**.lua`, `.workspace/docs/**.md` and `init.lua`. `jobs/*/server.lua` is deliberately left out of `files`: the server only reads it from disk through `Kora.require.current`, and it is never shipped to clients.
+6. **Client file exposure** — The manifest's `files` block lists each `jobs/<job>/client.lua` and `jobs/<job>/shared.lua` explicitly (FiveM globs do not expand `*` in a directory segment; `fxmanifest.lua:34-35`), plus `jobs/recycle/sales.lua`, for client download, plus `locales/**.lua` and `init.lua`. `jobs/*/server.lua` is deliberately left out of `files`: the server only reads it from disk through `Kora.require.current`, and it is never shipped to clients.
 
 ## The hotdog job is not wired up
 
