@@ -111,5 +111,5 @@ jobs/<job>/shared.lua       per-job configuration (hotdog uses config.lua)
 jobs/<job>/client.lua       client logic
 jobs/<job>/server.lua       server logic (never sent to clients)
 locales/en.lua              job strings (other languages fall back to English)
-.workspace/test/             offline Lua tests; .workspace/qa/ holds kora_qa checklist scenarios
+.workspace/test/             offline Lua tests
 ```
