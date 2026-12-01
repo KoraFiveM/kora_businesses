@@ -1,5 +1,5 @@
 -- Client-side regression coverage for the recycle carry prop (attach, failure and cleanup paths).
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 
 local function vec(x, y, z, w) return { x = x, y = y, z = z, w = w } end
 

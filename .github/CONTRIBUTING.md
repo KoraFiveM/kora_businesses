@@ -31,7 +31,7 @@ runtime manifest where needed. No pipeline enforcement or automatic hooks are in
 
 ## Behavior tests
 
-- `bash tests/run.sh` (follow the local guide for interpreter/dependency requirements).
+- `bash .workspace/test/run.sh` (follow the local guide for interpreter/dependency requirements).
 
 Add focused regression coverage for meaningful rules, public contracts, adapters and
 failure/lifecycle paths. State in-game checks separately. Update matching docs in the

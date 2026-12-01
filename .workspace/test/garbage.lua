@@ -1,4 +1,4 @@
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 local function noop() end
 local vectorMeta = {}
 local function vector(x, y, z, w)

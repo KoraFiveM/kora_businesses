@@ -1,4 +1,4 @@
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 local callbacks, events, hooks = {}, {}, {}
 local now, additions, zone = 0, 0, 'drop'
 local reentered = false

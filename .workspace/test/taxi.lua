@@ -1,4 +1,4 @@
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 local coreRoot = os.getenv('KORA_CORE_ROOT') or root .. '../kora_core'
 local callbacks, events, positions, players, payments, spawned = {}, {}, {}, {}, {}, {}
 local choice = 1

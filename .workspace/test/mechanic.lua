@@ -1,7 +1,7 @@
 -- The damage worker must not exist while on foot, start on the cache 'seat' or
 -- 'vehicle' change, never duplicate, end itself when driving stops, and
 -- re-register on a kora_lib restart without duplicating on a normal load.
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 local env = {}
 for name, value in pairs(_G) do env[name] = value end
 env.Globals = {}

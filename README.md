@@ -19,7 +19,7 @@ Several small civilian jobs for the Kora framework in one resource: mechanic, ta
 - **CCTV**: engineer laptop (AppShell), paid call-outs, hacking and repair checks.
 - A hotdog stand job exists in `jobs/hotdog/` but is not loaded by default.
 
-Details per job: [docs/](docs/index.md).
+Details per job: [.workspace/docs/](.workspace/docs/index.md).
 
 ## Requirements
 
@@ -32,11 +32,11 @@ Details per job: [docs/](docs/index.md).
 
 ## Configuration
 
-Job toggles are in `config.lua`; local overrides go in `businesses.config.local.lua`. Each job's settings live in its own `jobs/<name>/` folder. See [docs/configuration.md](docs/configuration.md).
+Job toggles are in `config.lua`; local overrides go in `businesses.config.local.lua`. Each job's settings live in its own `jobs/<name>/` folder. See [.workspace/docs/configuration.md](.workspace/docs/configuration.md).
 
 ## Commands and exports
 
-`/cctvhack`, `/cctvrepair`, `/removestand`; server export `getCctvCallouts`. See [docs/commands.md](docs/commands.md) and [docs/exports.md](docs/exports.md).
+`/cctvhack`, `/cctvrepair`, `/removestand`; server export `getCctvCallouts`. See [.workspace/docs/commands.md](.workspace/docs/commands.md) and [.workspace/docs/exports.md](.workspace/docs/exports.md).
 
 ## Licence
 
