@@ -19,7 +19,7 @@ A two-step permit pattern: `kora_businesses:mechanic:permit` authorises an actio
 ### Service flow
 
 1. **Permit** — Client targets a vehicle and action; server checks role/zone and issues a short-lived permit.
-2. **Progress bar** — Client plays a duration based on the action (`Mechanic.fullRepair.duration` etc.); cancelling here simply aborts, nothing was spent yet.
+2. **Progress bar** — Client plays a duration based on the action (`Mechanic.fullRepair.duration` etc.); cancelling here aborts, nothing was spent yet.
 3. **Redeem** — Client sends the permit id and payload back; server re-validates, optionally consumes an item, and tells the client to apply the visible result.
 
 ### Terms used on this page
