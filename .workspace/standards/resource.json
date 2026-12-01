@@ -21,7 +21,7 @@
       "jobs/recycle/server.lua",
       "jobs/taxi/server.lua",
       "jobs/tow/server.lua",
-      "kora_versioncheck.lua"
+      "server/kora_versioncheck.lua"
     ],
     "shared": [
       "businesses.config.local.lua",
@@ -42,18 +42,18 @@
       "fxmanifest.lua"
     ],
     "test": [
-      "tests/bus-client.lua",
-      "tests/bus.lua",
-      "tests/cctv.lua",
-      "tests/garbage.lua",
-      "tests/hotdog.lua",
-      "tests/mechanic.lua",
-      "tests/recycle-client.lua",
-      "tests/recycle-sales.lua",
-      "tests/recycle.lua",
-      "tests/taxi-authorization.lua",
-      "tests/taxi.lua",
-      "tests/tow.lua"
+      ".workspace/test/bus-client.lua",
+      ".workspace/test/bus.lua",
+      ".workspace/test/cctv.lua",
+      ".workspace/test/garbage.lua",
+      ".workspace/test/hotdog.lua",
+      ".workspace/test/mechanic.lua",
+      ".workspace/test/recycle-client.lua",
+      ".workspace/test/recycle-sales.lua",
+      ".workspace/test/recycle.lua",
+      ".workspace/test/taxi-authorization.lua",
+      ".workspace/test/taxi.lua",
+      ".workspace/test/tow.lua"
     ]
   },
   "exclude": [
@@ -73,7 +73,7 @@
     "txData/*",
     "storage/*",
     "stream/*",
-    "docs/*",
+    ".workspace/docs/*",
     "__pycache__/*",
     "modules/lookup/data/*"
   ],

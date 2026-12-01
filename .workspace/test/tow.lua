@@ -1,4 +1,4 @@
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 local depot, pickupOptions, attachment, lookup
 local vehicles, lookups, authorized = {}, 0, false
 local function noop() end

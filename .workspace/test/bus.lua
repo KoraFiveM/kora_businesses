@@ -1,5 +1,5 @@
 -- Offline checks for jobs/bus/server.lua: level gating, stop rules, pay, XP and cleanup.
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 
 local vectorMeta = {}
 local function vector(x, y, z, w)

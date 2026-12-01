@@ -1,5 +1,5 @@
 -- Sell menu: owned counts, amount limits, hide-empty option and post-sale refresh.
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 
 local app, opened, sent, notifications = nil, 0, {}, {}
 local playerItems = {

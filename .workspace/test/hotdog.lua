@@ -1,6 +1,6 @@
 -- Exercise the real deposit callbacks against the sibling core's money implementation.
 -- Set KORA_CORE_ROOT if kora_core is checked out somewhere else.
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 local coreRoot = os.getenv('KORA_CORE_ROOT') or root .. '../kora_core'
 local env = {}
 for name, value in pairs(_G) do env[name] = value end

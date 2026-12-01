@@ -1,5 +1,5 @@
 -- Offline smoke test for jobs/bus/client.lua: depot options, client level gate and route start.
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 
 local vectorMeta = {}
 local function vector(x, y, z, w)
