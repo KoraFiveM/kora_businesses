@@ -1,34 +1,33 @@
-fx_version 'cerulean'
-game 'gta5'
-lua54 'yes'
+fx_version('cerulean')
+game('gta5')
+lua54('yes')
 
-name 'kora_businesses'
-author 'Kora'
-version '1.0.0'
+name('kora_businesses')
+author('Kora')
+version('1.0.0')
 
-dependency 'kora_lib'
-dependency 'kora_sql'
-dependency 'kora_core'
-dependency 'kora_inventory'
-dependency 'kora_banking'
-dependency 'kora_skills'
-dependency 'kora_target'
-dependency 'kora_vehiclekeys'
+dependency('kora_lib')
+dependency('kora_sql')
+dependency('kora_core')
+dependency('kora_inventory')
+dependency('kora_banking')
+dependency('kora_skills')
+dependency('kora_target')
+dependency('kora_vehiclekeys')
 
-shared_scripts {
+shared_scripts({
     '@kora_lib/init.lua',
     '@kora_core/init.lua',
     'config.lua',
-}
+})
 
-server_scripts {
+server_scripts({
     '@kora_sql/init.lua',
-}
+})
 
-client_scripts {
-}
+client_scripts({})
 
-files {
+files({
     'locales/**.lua',
     -- Clients get only client/shared job files; jobs/*/server.lua is read from
     -- disk by the server's Kora.require and must never be listed here.
@@ -48,7 +47,7 @@ files {
     'jobs/bus/shared.lua',
     'jobs/cctv/client.lua',
     'jobs/cctv/shared.lua',
-    'init.lua'
-}
+    'init.lua',
+})
 
-server_script 'server/kora_versioncheck.lua'
+server_script('server/kora_versioncheck.lua')

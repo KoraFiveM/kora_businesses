@@ -33,8 +33,12 @@ local standOffset = { x = 0.0, y = -0.8, z = 1.0, distance = 2.0 }
 -- upvalue instead of making an export call per iteration.
 local myPed = Kora.cache.ped()
 local myDead = Kora.cache.isDead()
-Kora.cache.onChange('ped', function(ped) myPed = ped end)
-Kora.cache.onChange('isDead', function(dead) myDead = dead end)
+Kora.cache.onChange('ped', function(ped)
+    myPed = ped
+end)
+Kora.cache.onChange('isDead', function(dead)
+    myDead = dead
+end)
 local pushAnim = { dict = 'missfinale_c2ig_11', clip = 'pushcar_offcliff_f' }
 local detachKeys = { 157, 158, 160, 164, 165, 73, 36, 44 }
 local pushBlockedControls = { 244, 23 }
@@ -52,11 +56,15 @@ local function notify(message, notifyType)
 end
 
 local function runExclusive(fn)
-    if isBusy then return end
+    if isBusy then
+        return
+    end
     isBusy = true
     local ok, err = pcall(fn)
     isBusy = false
-    if not ok then Kora.logging.error('hotdog.action_failed', 'Hotdog action failed', { error = tostring(err) }) end
+    if not ok then
+        Kora.logging.error('hotdog.action_failed', 'Hotdog action failed', { error = tostring(err) })
+    end
 end
 
 local function isHotdogJob()
@@ -165,16 +173,22 @@ end
 local function markRecent(ped)
     local recent = selling.recentPeds
     recent[#recent + 1] = ped
-    if #recent > 50 then table.remove(recent, 1) end
+    if #recent > 50 then
+        table.remove(recent, 1)
+    end
 end
 
 local function releaseCustomer(ped, recent)
-    if not ped or not DoesEntityExist(ped) then return end
+    if not ped or not DoesEntityExist(ped) then
+        return
+    end
     FreezeEntityPosition(ped, false)
     SetPedKeepTask(ped, false)
     SetEntityAsNoLongerNeeded(ped)
     ClearPedTasksImmediately(ped)
-    if recent then markRecent(ped) end
+    if recent then
+        markRecent(ped)
+    end
 end
 
 local function removeCustomerTarget()
@@ -196,9 +210,13 @@ end
 local function pickHotdog()
     local available = {}
     for quality, count in pairs(stock) do
-        if count > 0 then available[#available + 1] = quality end
+        if count > 0 then
+            available[#available + 1] = quality
+        end
     end
-    if #available == 0 then return nil end
+    if #available == 0 then
+        return nil
+    end
     return available[math.random(1, #available)]
 end
 
@@ -222,7 +240,12 @@ local function completeSale(ped, quality, amount)
     stock[quality] = stock[quality] - amount
     refreshUI()
 
-    local result, reason = Kora.callback.trigger('qb-hotdogjob:sell', NetworkGetEntityIsNetworked(ped) and NetworkGetNetworkIdFromEntity(ped) or 0, quality, amount)
+    local result, reason = Kora.callback.trigger(
+        'qb-hotdogjob:sell',
+        NetworkGetEntityIsNetworked(ped) and NetworkGetNetworkIdFromEntity(ped) or 0,
+        quality,
+        amount
+    )
     if not result then
         if reason then
             stock[quality] = 0
@@ -241,7 +264,9 @@ local function completeSale(ped, quality, amount)
 end
 
 local function declineOffer(ped)
-    if selling.target ~= ped then return end
+    if selling.target ~= ped then
+        return
+    end
     notify(Kora.lang('hotdog.error.cust_refused'), 'error')
     selling.hasTarget = false
     selling.target = nil
@@ -250,7 +275,9 @@ local function declineOffer(ped)
 end
 
 local function acceptOffer(ped, quality, amount)
-    if selling.target ~= ped or not selling.hasTarget then return end
+    if selling.target ~= ped or not selling.hasTarget then
+        return
+    end
     if #(GetEntityCoords(Kora.cache.ped()) - GetEntityCoords(ped)) > Hotdog.SaleDistance then
         declineOffer(ped)
         notify(Kora.lang('hotdog.error.too_far'), 'error')
@@ -270,13 +297,17 @@ local function addCustomerTarget(ped, quality, amount, range)
             icon = 'fas fa-hand-holding-dollar',
             label = Kora.lang('hotdog.info.sell_dogs_target', amount, range),
             action = function()
-                CreateThread(function() acceptOffer(ped, quality, amount) end)
+                CreateThread(function()
+                    acceptOffer(ped, quality, amount)
+                end)
             end,
         },
         {
             icon = 'fas fa-x',
             label = Kora.lang('hotdog.info.decline_offer'),
-            action = function() declineOffer(ped) end,
+            action = function()
+                declineOffer(ped)
+            end,
         },
     })
 end
@@ -300,8 +331,13 @@ local function sellToPed(ped)
     TaskGoStraightToCoord(ped, spot.x, spot.y, spot.z, 1.2, -1, 0.0, 0.0)
 
     while pedDistance > standOffset.distance do
-        if not selling.enabled or not selling.hasTarget or not standExists()
-            or not DoesEntityExist(ped) or GetGameTimer() > deadline then
+        if
+            not selling.enabled
+            or not selling.hasTarget
+            or not standExists()
+            or not DoesEntityExist(ped)
+            or GetGameTimer() > deadline
+        then
             releaseCustomer(ped, true)
             selling.hasTarget = false
             return
@@ -380,12 +416,20 @@ local function startSelling()
 end
 
 local function toggleSelling()
-    if not isWorking then return end
-    if selling.enabled then stopSelling() else startSelling() end
+    if not isWorking then
+        return
+    end
+    if selling.enabled then
+        stopSelling()
+    else
+        startSelling()
+    end
 end
 
 local function letGoOfStand()
-    if not isPushing then return end
+    if not isPushing then
+        return
+    end
     isPushing = false
 
     if pushPromptId then
@@ -431,8 +475,12 @@ local function shouldDropStand(ped, checkState)
         end
     end
 
-    if IsPedShooting(ped) then return true end
-    if not checkState then return false end
+    if IsPedShooting(ped) then
+        return true
+    end
+    if not checkState then
+        return false
+    end
 
     return IsPlayerFreeAiming(PlayerId()) or IsPedInMeleeCombat(ped) or myDead or IsPedRagdoll(ped)
 end
@@ -441,14 +489,18 @@ end
 local watchingStand = false
 
 local function watchStandHandling(run)
-    if watchingStand then return end
+    if watchingStand then
+        return
+    end
     watchingStand = true
     CreateThread(function()
         local nextStateCheck = 0
         while isPushing and isWorking and workRun == run do
             local now = GetGameTimer()
             local checkState = now >= nextStateCheck
-            if checkState then nextStateCheck = now + standStateInterval end
+            if checkState then
+                nextStateCheck = now + standStateInterval
+            end
             if shouldDropStand(myPed, checkState) then
                 letGoOfStand()
                 break
@@ -460,7 +512,9 @@ local function watchStandHandling(run)
 end
 
 local function takeStand()
-    if isPushing or not standExists() then return end
+    if isPushing or not standExists() then
+        return
+    end
 
     local ped = Kora.cache.ped()
     isPushing = true
@@ -470,7 +524,23 @@ local function takeStand()
 
     SetTimeout(150, function()
         if isPushing and standExists() then
-            AttachEntityToEntity(standObject, ped, GetPedBoneIndex(ped, 28422), -0.45, -1.2, -0.82, 180.0, 180.0, 270.0, false, false, false, false, 1, true)
+            AttachEntityToEntity(
+                standObject,
+                ped,
+                GetPedBoneIndex(ped, 28422),
+                -0.45,
+                -1.2,
+                -0.82,
+                180.0,
+                180.0,
+                270.0,
+                false,
+                false,
+                false,
+                false,
+                1,
+                true
+            )
         end
     end)
 
@@ -481,12 +551,16 @@ local function takeStand()
 end
 
 local function grabStand()
-    if selling.enabled then stopSelling() end
+    if selling.enabled then
+        stopSelling()
+    end
     takeStand()
 end
 
 local function prepareHotdog()
-    if not isWorking or isPushing or isPreparing then return end
+    if not isWorking or isPushing or isPreparing then
+        return
+    end
     isPreparing = true
 
     local begun, beginReason = Kora.callback.trigger('qb-hotdogjob:beginPreparing')
@@ -506,7 +580,9 @@ local function prepareHotdog()
 
     local reward, reason = Kora.callback.trigger('qb-hotdogjob:finishPreparing', proof, begun.authorization)
     if not reward then
-        if not cancelled then notify(reason or genericError, 'error') end
+        if not cancelled then
+            notify(reason or genericError, 'error')
+        end
         return
     end
 
@@ -526,29 +602,43 @@ local function addStandTarget()
         {
             icon = 'fas fa-hand',
             label = Kora.lang('hotdog.info.grab'),
-            canInteract = function() return isWorking end,
+            canInteract = function()
+                return isWorking
+            end,
             action = function()
                 CreateThread(function()
-                    if isPushing then letGoOfStand() else grabStand() end
+                    if isPushing then
+                        letGoOfStand()
+                    else
+                        grabStand()
+                    end
                 end)
             end,
         },
         {
             icon = 'fas fa-hotdog',
             label = Kora.lang('hotdog.info.prepare'),
-            canInteract = function() return isWorking and not isPushing end,
-            action = function() CreateThread(prepareHotdog) end,
+            canInteract = function()
+                return isWorking and not isPushing
+            end,
+            action = function()
+                CreateThread(prepareHotdog)
+            end,
         },
         {
             icon = 'fas fa-hand-holding-usd',
             label = Kora.lang('hotdog.info.toggle_sell'),
-            canInteract = function() return isWorking end,
+            canInteract = function()
+                return isWorking
+            end,
             action = toggleSelling,
         },
         {
             icon = 'fas fa-box',
             label = Kora.lang('hotdog.info.check_stock'),
-            canInteract = function() return isWorking end,
+            canInteract = function()
+                return isWorking
+            end,
             action = openStockApp,
         },
     }, 3.0)
@@ -563,14 +653,18 @@ local function teardownStand()
     end
     standTargetId = nil
 
-    if standExists() then Kora.entities.delete(standObject) end
+    if standExists() then
+        Kora.entities.delete(standObject)
+    end
     standObject = nil
 
     Kora.anim.clear(Kora.cache.ped(), true)
     isWorking = false
     resetStock()
     refreshUI()
-    if Kora.nui.isAppOpen(STOCK_APP_ID) then Kora.nui.closeApp(STOCK_APP_ID) end
+    if Kora.nui.isAppOpen(STOCK_APP_ID) then
+        Kora.nui.closeApp(STOCK_APP_ID)
+    end
 end
 
 local function spawnStand()
@@ -592,7 +686,9 @@ local function spawnStand()
 end
 
 local function startWorking()
-    if isWorking then return end
+    if isWorking then
+        return
+    end
 
     local started, reason = Kora.callback.trigger('qb-hotdogjob:startWorking')
     if not started then
@@ -617,7 +713,9 @@ local function startWorking()
 end
 
 local function stopWorking()
-    if not isWorking then return end
+    if not isWorking then
+        return
+    end
 
     if not standExists() then
         notify(Kora.lang('hotdog.error.no_stand_found'), 'error')
@@ -639,12 +737,18 @@ end
 
 local function toggleWork()
     runExclusive(function()
-        if isWorking then stopWorking() else startWorking() end
+        if isWorking then
+            stopWorking()
+        else
+            startWorking()
+        end
     end)
 end
 
 AddEventHandler('onResourceStop', function(resource)
-    if resource ~= GetCurrentResourceName() then return end
+    if resource ~= GetCurrentResourceName() then
+        return
+    end
     if standObject ~= nil then
         DeleteEntity(standObject)
         ClearPedTasksImmediately(PlayerPedId())
@@ -687,7 +791,9 @@ Kora.keybind.add({
     name = 'letgostand',
     description = Kora.lang('hotdog.keymapping.gkey'),
     defaultKey = 'G',
-    onPressed = function() letGoOfStand() end,
+    onPressed = function()
+        letGoOfStand()
+    end,
 })
 
 CreateThread(function()
@@ -695,20 +801,28 @@ CreateThread(function()
     local center = vector3(take.x, take.y, take.z)
 
     Kora.interact.addBoxZone('hotdog_start', center, vector4(1.0, 1.0, 2.0, take.w), {
-            {
-                icon = 'fa-solid fa-hotdog',
-                label = Kora.lang('hotdog.info.start_work'),
-                job = 'hotdog',
-                canInteract = function() return not isWorking end,
-                action = function() CreateThread(toggleWork) end,
-            },
-            {
-                icon = 'fa-solid fa-hotdog',
-                label = Kora.lang('hotdog.info.stop_work'),
-                job = 'hotdog',
-                canInteract = function() return isWorking end,
-                action = function() CreateThread(toggleWork) end,
-            },
+        {
+            icon = 'fa-solid fa-hotdog',
+            label = Kora.lang('hotdog.info.start_work'),
+            job = 'hotdog',
+            canInteract = function()
+                return not isWorking
+            end,
+            action = function()
+                CreateThread(toggleWork)
+            end,
+        },
+        {
+            icon = 'fa-solid fa-hotdog',
+            label = Kora.lang('hotdog.info.stop_work'),
+            job = 'hotdog',
+            canInteract = function()
+                return isWorking
+            end,
+            action = function()
+                CreateThread(toggleWork)
+            end,
+        },
     }, false)
 
     updateBlip()

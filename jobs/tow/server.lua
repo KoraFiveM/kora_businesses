@@ -14,14 +14,19 @@ local function getNewLocation()
 end
 
 Kora.callback.register('qb-tow:server:TakeOutVehicle', function(source)
-    assert(source, "Source is nil")
-    assert(Kora.distance.player(source, Tow.Locations.vehicle.coords, 10.0), "Player is too far from the vehicle location")
-    assert(not towDrivers[source], "Player already has a tow vehicle out")
+    assert(source, 'Source is nil')
+    assert(
+        Kora.distance.player(source, Tow.Locations.vehicle.coords, 10.0),
+        'Player is too far from the vehicle location'
+    )
+    assert(not towDrivers[source], 'Player already has a tow vehicle out')
 
     local job = exports.kora_core:getPlayerData(source).job
-    assert(job, "Player job data is nil")
+    assert(job, 'Player job data is nil')
 
-    if job.name ~= 'tow' then return end
+    if job.name ~= 'tow' then
+        return
+    end
 
     Kora.bridge.giveKeys(source, 'TOW', true)
 
@@ -37,7 +42,7 @@ Kora.callback.register('qb-tow:server:TakeOutVehicle', function(source)
 end)
 
 Kora.callback.register('qb-tow:server:pickUp', function(source)
-    assert(towDrivers[source], "Player does not have a tow vehicle out")
+    assert(towDrivers[source], 'Player does not have a tow vehicle out')
 
     local coords = Tow.Locations.towspots[towDrivers[source].location].coords
 
@@ -47,7 +52,9 @@ Kora.callback.register('qb-tow:server:pickUp', function(source)
 
     local driver = towDrivers[source]
     if Tow.validateRuns ~= false then
-        if not Kora.guard.rate(source, 'tow:pickUp', 6, 10000) then return false end
+        if not Kora.guard.rate(source, 'tow:pickUp', 6, 10000) then
+            return false
+        end
         if not travelTimeElapsed(driver, driver.lastStop, coords) then
             Kora.guard.violation(source, 'tow.pickup_time')
             return false
@@ -61,16 +68,20 @@ Kora.callback.register('qb-tow:server:pickUp', function(source)
 end)
 
 Kora.callback.register('qb-tow:server:DropOff', function(source)
-    assert(source, "Source is nil")
-    assert(towDrivers[source], "Player does not have a tow vehicle out")
-    assert(towDrivers[source].hasPickedUp, "Player has not picked up a vehicle")
-    assert(Kora.distance.player(source, Tow.Locations.vehicle.coords, 10.0), "Player is too far from the tow yard")
+    assert(source, 'Source is nil')
+    assert(towDrivers[source], 'Player does not have a tow vehicle out')
+    assert(towDrivers[source].hasPickedUp, 'Player has not picked up a vehicle')
+    assert(Kora.distance.player(source, Tow.Locations.vehicle.coords, 10.0), 'Player is too far from the tow yard')
 
     local driver = towDrivers[source]
     if Tow.validateRuns ~= false then
-        if not Kora.guard.rate(source, 'tow:dropOff', 6, 10000) then return false end
-        if not travelTimeElapsed(driver, driver.lastStop, Tow.Locations.vehicle.coords)
-            or driver.droppedOff >= Tow.maxPerRun then
+        if not Kora.guard.rate(source, 'tow:dropOff', 6, 10000) then
+            return false
+        end
+        if
+            not travelTimeElapsed(driver, driver.lastStop, Tow.Locations.vehicle.coords)
+            or driver.droppedOff >= Tow.maxPerRun
+        then
             Kora.guard.violation(source, 'tow.dropoff')
             return false
         end
@@ -93,11 +104,12 @@ Kora.callback.register('qb-tow:server:ReturnVehicle', function(source)
         exports.kora_core:addMoney(source, 'bank', towDrivers[source].droppedOff * Tow.payPerVehicle)
         Kora.bridge.sendNotify(source, {
             title = Kora.lang('tow.title'),
-            message = Kora.lang('tow.payout',
+            message = Kora.lang(
+                'tow.payout',
                 towDrivers[source].droppedOff * Tow.payPerVehicle,
                 towDrivers[source].droppedOff
             ),
-            type = 'success'
+            type = 'success',
         })
     end
 

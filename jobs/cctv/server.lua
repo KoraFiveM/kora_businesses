@@ -65,15 +65,27 @@ if not Kora.shared.get('items', Cctv.laptopItem) then
         shouldClose = true,
         description = Kora.lang('cctv.laptop_description'),
     })
-    if not registered then Kora.logging.error('cctv.laptop_registration_failed', 'CCTV laptop registration failed', { error = tostring(err or 'unknown error') }) end
+    if not registered then
+        Kora.logging.error(
+            'cctv.laptop_registration_failed',
+            'CCTV laptop registration failed',
+            { error = tostring(err or 'unknown error') }
+        )
+    end
 end
 
 local function playerJob(src)
     local job = exports.kora_core:getJob(src)
-    if not job or job.name ~= Cctv.job then return nil end
-    if Cctv.requireOnDuty and not job.onduty then return nil end
+    if not job or job.name ~= Cctv.job then
+        return nil
+    end
+    if Cctv.requireOnDuty and not job.onduty then
+        return nil
+    end
     local grade = job.grade and (job.grade.level or job.grade)
-    if tonumber(grade) < Cctv.minimumEngineerGrade then return nil end
+    if tonumber(grade) < Cctv.minimumEngineerGrade then
+        return nil
+    end
     return job
 end
 
@@ -97,14 +109,20 @@ CreateThread(function()
     end
     for _, report in ipairs(reports or {}) do
         for _, warning in ipairs(report.warnings or {}) do
-            Kora.logging.warn('cctv.schema_warning', 'CCTV schema reported a table warning', { table = tostring(report.table), warning = tostring(warning) })
+            Kora.logging.warn(
+                'cctv.schema_warning',
+                'CCTV schema reported a table warning',
+                { table = tostring(report.table), warning = tostring(warning) }
+            )
         end
     end
 end)
 
 local function amount(value)
     value = tonumber(value)
-    if not value or value < 0 or value % 1 ~= 0 or value > 1000000000 then return nil end
+    if not value or value < 0 or value % 1 ~= 0 or value > 1000000000 then
+        return nil
+    end
     return value
 end
 
@@ -125,12 +143,16 @@ end
 
 local function customerJob(src, business)
     local job = exports.kora_core:getJob(src)
-    if not job or type(business) ~= 'string' or #business > 50 or job.name ~= business then return nil end
+    if not job or type(business) ~= 'string' or #business > 50 or job.name ~= business then
+        return nil
+    end
     return job
 end
 
 local function customer(src, data)
-    if type(data) ~= 'table' then return nil, Kora.lang('cctv.invalid_customer') end
+    if type(data) ~= 'table' then
+        return nil, Kora.lang('cctv.invalid_customer')
+    end
     if data.customerType == 'residential' then
         local player = exports.kora_core:getPlayer(src)
         if not player or type(data.citizenid) ~= 'string' or data.citizenid ~= player.citizenid then
@@ -145,7 +167,9 @@ local function customer(src, data)
 end
 
 local function debitCustomer(src, account, value, reason)
-    if value <= 0 then return true end
+    if value <= 0 then
+        return true
+    end
     if account.type == 'residential' then
         return exports.kora_core:removeMoney(src, 'bank', value, reason)
     end
@@ -153,7 +177,9 @@ local function debitCustomer(src, account, value, reason)
 end
 
 local function refundCustomer(src, account, value, reason)
-    if value <= 0 then return true end
+    if value <= 0 then
+        return true
+    end
     if account.type == 'residential' then
         return exports.kora_core:addMoney(src, 'bank', value, reason)
     end
@@ -165,8 +191,13 @@ local function accountKey(account)
 end
 
 local function systemSecurity(targetId)
-    local row = Kora.sql.single('SELECT `security_level`, `intrusion_level` FROM `kora_businesses_cctv_systems` WHERE `id` = ?', { targetId })
-    if not row then return 1 end
+    local row = Kora.sql.single(
+        'SELECT `security_level`, `intrusion_level` FROM `kora_businesses_cctv_systems` WHERE `id` = ?',
+        { targetId }
+    )
+    if not row then
+        return 1
+    end
     return math.max(1, math.min(10, (tonumber(row.security_level) or 1) + (tonumber(row.intrusion_level) or 0)))
 end
 
@@ -180,7 +211,9 @@ end
 
 local function calloutFor(src, id)
     local callout = callouts[id]
-    if not callout then return nil, Kora.lang('cctv.callout_missing') end
+    if not callout then
+        return nil, Kora.lang('cctv.callout_missing')
+    end
     if callout.business ~= (exports.kora_core:getJob(src) or {}).name and not playerJob(src) then
         return nil, Kora.lang('cctv.unauthorised_callout')
     end
@@ -188,16 +221,24 @@ local function calloutFor(src, id)
 end
 
 Kora.callback.register('kora_businesses:cctv:requestCallout', function(src, data)
-    if not Cctv.callouts.enabled then return false, Kora.lang('cctv.callouts_unavailable') end
-    if type(data) ~= 'table' or not validIssue(data.issue) then return false, Kora.lang('cctv.choose_issue') end
+    if not Cctv.callouts.enabled then
+        return false, Kora.lang('cctv.callouts_unavailable')
+    end
+    if type(data) ~= 'table' or not validIssue(data.issue) then
+        return false, Kora.lang('cctv.choose_issue')
+    end
     local account, customerError = customer(src, data)
-    if not account then return false, customerError end
+    if not account then
+        return false, customerError
+    end
     if Cctv.callouts.requireEngineerOnline and not engineerOnline() then
         return false, Kora.lang('cctv.no_engineer')
     end
 
     local charge = amount(Cctv.callouts.charge)
-    if not charge then return false, Kora.lang('cctv.invalid_callout_charge') end
+    if not charge then
+        return false, Kora.lang('cctv.invalid_callout_charge')
+    end
     if charge > 0 and not debitCustomer(src, account, charge, 'cctv-emergency-callout') then
         return false, Kora.lang('cctv.business_cannot_afford_callout')
     end
@@ -222,22 +263,35 @@ Kora.callback.register('kora_businesses:cctv:requestCallout', function(src, data
 end, { rateLimit = { max = 3, window = 60000 } })
 
 Kora.callback.register('kora_businesses:cctv:listCallouts', function(src)
-    if not playerJob(src) then return {} end
+    if not playerJob(src) then
+        return {}
+    end
     local result = {}
-    for _, callout in pairs(callouts) do result[#result + 1] = callout end
+    for _, callout in pairs(callouts) do
+        result[#result + 1] = callout
+    end
     return result
 end)
 
 Kora.callback.register('kora_businesses:cctv:laptopData', function(src)
-    if not playerJob(src) then return nil, Kora.lang('cctv.on_duty_engineer') end
+    if not playerJob(src) then
+        return nil, Kora.lang('cctv.on_duty_engineer')
+    end
     local result = {}
-    for _, callout in pairs(callouts) do result[#result + 1] = callout end
-    local systems = Kora.sql.query('SELECT `id`, `business`, `business_label`, `camera_count`, `status` FROM `kora_businesses_cctv_systems` WHERE `installer_business` = ?', { Cctv.job }) or {}
+    for _, callout in pairs(callouts) do
+        result[#result + 1] = callout
+    end
+    local systems = Kora.sql.query(
+        'SELECT `id`, `business`, `business_label`, `camera_count`, `status` FROM `kora_businesses_cctv_systems` WHERE `installer_business` = ?',
+        { Cctv.job }
+    ) or {}
     return { systems = systems, callouts = result, company = Cctv.job }
 end)
 
 Kora.callback.register('kora_businesses:cctv:acceptCallout', function(src, id)
-    if not playerJob(src) then return false, Kora.lang('cctv.on_duty_engineer') end
+    if not playerJob(src) then
+        return false, Kora.lang('cctv.on_duty_engineer')
+    end
     local callout = callouts[id]
     if not callout or (callout.status ~= 'open' and callout.status ~= 'pending') then
         return false, Kora.lang('cctv.callout_no_longer_available')
@@ -247,13 +301,17 @@ Kora.callback.register('kora_businesses:cctv:acceptCallout', function(src, id)
 end)
 
 Kora.callback.register('kora_businesses:cctv:completeCallout', function(src, id)
-    if not playerJob(src) then return false, Kora.lang('cctv.on_duty_engineer') end
+    if not playerJob(src) then
+        return false, Kora.lang('cctv.on_duty_engineer')
+    end
     local callout = callouts[id]
     if not callout or callout.status ~= 'accepted' or callout.engineer ~= src then
         return false, Kora.lang('cctv.callout_unassigned')
     end
     local price = repairPrice(callout.issue)
-    if not price then return false, Kora.lang('cctv.invalid_repair_price') end
+    if not price then
+        return false, Kora.lang('cctv.invalid_repair_price')
+    end
     local account = { type = callout.customerType, business = callout.business, citizenid = callout.citizenid }
     local payer = callout.requester
     if price > 0 and not debitCustomer(payer, account, price, 'cctv-' .. callout.issue .. '-repair') then
@@ -261,7 +319,9 @@ Kora.callback.register('kora_businesses:cctv:completeCallout', function(src, id)
     end
     local paid = callout.charge + price
     if paid > 0 and not exports.kora_banking:AddMoney(Cctv.job, paid, 'cctv-callout-completed') then
-        if price > 0 then refundCustomer(payer, account, price, 'cctv-repair-refund') end
+        if price > 0 then
+            refundCustomer(payer, account, price, 'cctv-repair-refund')
+        end
         return false, Kora.lang('cctv.account_credit_failed')
     end
     callout.status = 'completed'
@@ -270,14 +330,20 @@ Kora.callback.register('kora_businesses:cctv:completeCallout', function(src, id)
 end)
 
 Kora.callback.register('kora_businesses:cctv:beginHack', function(src, data)
-    if not Cctv.hacking.enabled then return false, Kora.lang('cctv.hacking_disabled') end
+    if not Cctv.hacking.enabled then
+        return false, Kora.lang('cctv.hacking_disabled')
+    end
     if type(data) ~= 'table' or type(data.targetId) ~= 'string' or #data.targetId > 80 then
         return false, Kora.lang('cctv.invalid_target')
     end
-    if hackSessions[src] then return false, Kora.lang('cctv.already_hacking') end
+    if hackSessions[src] then
+        return false, Kora.lang('cctv.already_hacking')
+    end
     local level = systemSecurity(data.targetId)
     local options = {}
-    for key, value in pairs(Cctv.hacking.options) do options[key] = value end
+    for key, value in pairs(Cctv.hacking.options) do
+        options[key] = value
+    end
     options.solutionsize = (options.solutionsize or 4) + math.max(0, level - 1)
     local authorised = Kora.minigames.authorizeSkillCheck(src, Cctv.hacking.skill, Cctv.hacking.game, options)
     local previousBucket = GetPlayerRoutingBucket(src)
@@ -296,40 +362,63 @@ Kora.callback.register('kora_businesses:cctv:finishHack', function(src, data)
     local session = hackSessions[src]
     hackSessions[src] = nil
     if not session or session.expires < GetGameTimer() then
-        if session then setBucket(src, session.previousBucket) end
+        if session then
+            setBucket(src, session.previousBucket)
+        end
         return false, Kora.lang('cctv.hack_expired')
     end
     setBucket(src, session.previousBucket)
     local proof = type(data) == 'table' and data.proof or nil
-    if type(proof) ~= 'string' or not Kora.minigames.consumeProof(src, proof, Cctv.hacking.game, session.authorization) then
+    if
+        type(proof) ~= 'string' or not Kora.minigames.consumeProof(src, proof, Cctv.hacking.game, session.authorization)
+    then
         return false, Kora.lang('cctv.hack_failed')
     end
     local hacking = Kora.skills.get(src, Cctv.hacking.skill)
     local intrusion = hacking and math.max(1, math.floor((tonumber(hacking.level) or 1) / 10)) or 1
-    Kora.sql.update('UPDATE `kora_businesses_cctv_systems` SET `intrusion_level` = LEAST(10, ?) WHERE `id` = ?', { intrusion, session.targetId })
+    Kora.sql.update(
+        'UPDATE `kora_businesses_cctv_systems` SET `intrusion_level` = LEAST(10, ?) WHERE `id` = ?',
+        { intrusion, session.targetId }
+    )
     return true, { targetId = session.targetId }
 end)
 
 Kora.callback.register('kora_businesses:cctv:beginRepairCheck', function(src, data)
-    if not playerJob(src) then return false, Kora.lang('cctv.on_duty_engineer') end
-    if not Cctv.repairChecks.enabled or type(data) ~= 'table' then return false, Kora.lang('cctv.repair_checks_unavailable') end
+    if not playerJob(src) then
+        return false, Kora.lang('cctv.on_duty_engineer')
+    end
+    if not Cctv.repairChecks.enabled or type(data) ~= 'table' then
+        return false, Kora.lang('cctv.repair_checks_unavailable')
+    end
     local level = systemSecurity(data.targetId)
-    if repairSessions[src] then return false, Kora.lang('cctv.already_repairing') end
+    if repairSessions[src] then
+        return false, Kora.lang('cctv.already_repairing')
+    end
     local options = {
         nodeCount = Cctv.repairChecks.baseNodes + (level - 1) * Cctv.repairChecks.nodesPerSecurityLevel,
         timeLimit = 30000,
     }
-    local authorization = Kora.minigames.authorizeSkillCheck(src, Cctv.repairChecks.skill, Cctv.repairChecks.game, options)
-    repairSessions[src] = { authorization = authorization, targetId = data.targetId, expires = GetGameTimer() + Cctv.repairChecks.duration }
+    local authorization =
+        Kora.minigames.authorizeSkillCheck(src, Cctv.repairChecks.skill, Cctv.repairChecks.game, options)
+    repairSessions[src] = {
+        authorization = authorization,
+        targetId = data.targetId,
+        expires = GetGameTimer() + Cctv.repairChecks.duration,
+    }
     return true, { authorization = authorization }
 end)
 
 Kora.callback.register('kora_businesses:cctv:finishRepairCheck', function(src, data)
     local session = repairSessions[src]
     repairSessions[src] = nil
-    if not session or session.expires < GetGameTimer() then return false, Kora.lang('cctv.repair_check_expired') end
+    if not session or session.expires < GetGameTimer() then
+        return false, Kora.lang('cctv.repair_check_expired')
+    end
     local proof = type(data) == 'table' and data.proof or nil
-    if type(proof) ~= 'string' or not Kora.minigames.consumeProof(src, proof, Cctv.repairChecks.game, session.authorization) then
+    if
+        type(proof) ~= 'string'
+        or not Kora.minigames.consumeProof(src, proof, Cctv.repairChecks.game, session.authorization)
+    then
         return false, Kora.lang('cctv.repair_check_failed')
     end
     return true, { targetId = session.targetId }
@@ -339,7 +428,9 @@ AddEventHandler('playerDropped', function()
     local src = source
     local session = hackSessions[src]
     hackSessions[src] = nil
-    if session then setBucket(src, session.previousBucket) end
+    if session then
+        setBucket(src, session.previousBucket)
+    end
     repairSessions[src] = nil
 end)
 
@@ -355,13 +446,17 @@ CreateThread(function()
             end
         end
         for src, session in pairs(repairSessions) do
-            if session.expires < now then repairSessions[src] = nil end
+            if session.expires < now then
+                repairSessions[src] = nil
+            end
         end
     end
 end)
 
 Kora.callback.register('kora_businesses:cctv:declineCallout', function(src, id)
-    if not playerJob(src) then return false, Kora.lang('cctv.on_duty_engineer') end
+    if not playerJob(src) then
+        return false, Kora.lang('cctv.on_duty_engineer')
+    end
     local callout = callouts[id]
     if not callout or callout.status ~= 'accepted' or callout.engineer ~= src then
         return false, Kora.lang('cctv.callout_unassigned')
@@ -377,9 +472,23 @@ end)
 -- /cctvhack and /cctvrepair are client commands, and the client cannot publish chat suggestions
 -- reliably at load (the chat UI is not ready). Publish from the server when the chat UI reports in.
 local function suggestCommands(src)
-    if not src or src <= 0 then return end
-    TriggerClientEvent('chat:addSuggestion', src, '/cctvhack', 'Hack a CCTV system', { { name = 'targetId', help = 'CCTV system ID' } })
-    TriggerClientEvent('chat:addSuggestion', src, '/cctvrepair', 'Run a CCTV repair check', { { name = 'targetId', help = 'CCTV system ID' } })
+    if not src or src <= 0 then
+        return
+    end
+    TriggerClientEvent(
+        'chat:addSuggestion',
+        src,
+        '/cctvhack',
+        'Hack a CCTV system',
+        { { name = 'targetId', help = 'CCTV system ID' } }
+    )
+    TriggerClientEvent(
+        'chat:addSuggestion',
+        src,
+        '/cctvrepair',
+        'Run a CCTV repair check',
+        { { name = 'targetId', help = 'CCTV system ID' } }
+    )
 end
 
 AddEventHandler('chat:init', function()
@@ -387,6 +496,10 @@ AddEventHandler('chat:init', function()
 end)
 
 AddEventHandler('onResourceStart', function(resource)
-    if resource ~= GetCurrentResourceName() then return end
-    for _, playerId in ipairs(GetPlayers()) do suggestCommands(tonumber(playerId)) end
+    if resource ~= GetCurrentResourceName() then
+        return
+    end
+    for _, playerId in ipairs(GetPlayers()) do
+        suggestCommands(tonumber(playerId))
+    end
 end)

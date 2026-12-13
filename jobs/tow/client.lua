@@ -8,7 +8,10 @@ local function delayed()
 end
 
 local function reset()
-    if pickupBlip then RemoveBlip(pickupBlip) pickupBlip = nil end
+    if pickupBlip then
+        RemoveBlip(pickupBlip)
+        pickupBlip = nil
+    end
     if pickupVeh then
         local vehicle = pickupVeh
         pickupVeh = nil
@@ -29,77 +32,99 @@ local function setUpPickup(data)
     Kora.bridge.sendNotify({
         title = Kora.lang('tow.title'),
         message = Kora.lang('tow.new_vehicle'),
-        type = 'success'
+        type = 'success',
     })
     SetBlipSprite(pickupBlip, 326)
     SetBlipDisplay(pickupBlip, 4)
     SetBlipScale(pickupBlip, 0.6)
     SetBlipAsShortRange(pickupBlip, true)
     SetBlipColour(pickupBlip, 15)
-    BeginTextCommandSetBlipName("STRING")
+    BeginTextCommandSetBlipName('STRING')
     AddTextComponentSubstringPlayerName(Kora.lang('tow.pickup_blip'))
     EndTextCommandSetBlipName(pickupBlip)
     SetNewWaypoint(loc.x, loc.y)
     exports.kora_target:addEntity(pickupVeh, {
-            {
-                label = Kora.lang('tow.tow_vehicle'),
-                icon = "fas fa-car",
-                onSelect = function()
-                    local confirm = Kora.callback.trigger("qb-tow:server:pickUp")
-                    if not confirm then
-                        return
-                    end
-                    AttachEntityToEntity(pickupVeh, veh, GetEntityBoneIndexByName(veh, 'bodyshell'), 0.0, -1.5 + -0.85, 0.0 + 1.15, 0, 0, 0, 1, 1, 0, 1, 0, 1)
-                    towAttached = true
-                    Kora.bridge.sendNotify({
-                        title = Kora.lang('tow.title'),
-                        message = Kora.lang('tow.return_yard'),
-                        type = 'success'
-                    })
-                end,
-                canInteract = function()
-                    return not towAttached and not delay
+        {
+            label = Kora.lang('tow.tow_vehicle'),
+            icon = 'fas fa-car',
+            onSelect = function()
+                local confirm = Kora.callback.trigger('qb-tow:server:pickUp')
+                if not confirm then
+                    return
                 end
-            },
-            {
-                label = Kora.lang('tow.place_vehicle'),
-                icon = "fas fa-car",
-                onSelect = function()
-                    DetachEntity(pickupVeh, true, true)
-                    local coords = Kora.raycast.getCoords({type = 'object',object = GetEntityModel(pickupVeh)})
-                    if coords and coords.coords then
-                        SetEntityCoords(pickupVeh, coords.coords.x, coords.coords.y, coords.coords.z)
-                        SetEntityHeading(pickupVeh, coords.coords.h or 180.0)
+                AttachEntityToEntity(
+                    pickupVeh,
+                    veh,
+                    GetEntityBoneIndexByName(veh, 'bodyshell'),
+                    0.0,
+                    -1.5 + -0.85,
+                    0.0 + 1.15,
+                    0,
+                    0,
+                    0,
+                    1,
+                    1,
+                    0,
+                    1,
+                    0,
+                    1
+                )
+                towAttached = true
+                Kora.bridge.sendNotify({
+                    title = Kora.lang('tow.title'),
+                    message = Kora.lang('tow.return_yard'),
+                    type = 'success',
+                })
+            end,
+            canInteract = function()
+                return not towAttached and not delay
+            end,
+        },
+        {
+            label = Kora.lang('tow.place_vehicle'),
+            icon = 'fas fa-car',
+            onSelect = function()
+                DetachEntity(pickupVeh, true, true)
+                local coords = Kora.raycast.getCoords({ type = 'object', object = GetEntityModel(pickupVeh) })
+                if coords and coords.coords then
+                    SetEntityCoords(pickupVeh, coords.coords.x, coords.coords.y, coords.coords.z)
+                    SetEntityHeading(pickupVeh, coords.coords.h or 180.0)
+                    reset()
+                    local data = Kora.callback.trigger('qb-tow:server:DropOff')
+                    if data then
                         reset()
-                        local data = Kora.callback.trigger("qb-tow:server:DropOff")
-                        if data then
-                            reset()
-                            setUpPickup(data)
-                        end
+                        setUpPickup(data)
                     end
-                end,
-                canInteract = function()
-                    return towAttached and not delay
                 end
-            }
+            end,
+            canInteract = function()
+                return towAttached and not delay
+            end,
+        },
     })
 end
 
 Kora.interact.addBoxZone('towVehGet', Tow.Locations.vehicle.coords, vector3(3, 3, 3), {
     {
         label = Kora.lang('tow.pull_out'),
-        icon = "fas fa-car",
+        icon = 'fas fa-car',
         action = function()
-            local data = Kora.callback.trigger("qb-tow:server:TakeOutVehicle")
+            local data = Kora.callback.trigger('qb-tow:server:TakeOutVehicle')
             if not data then
                 return
             end
             Kora.stream.loadModel(Tow.Vehicles)
-            veh = CreateVehicle(Tow.Vehicles, Tow.Locations.vehicle.spawncoords, Tow.Locations.vehicle.coords.h or 180.0, true, true)
+            veh = CreateVehicle(
+                Tow.Vehicles,
+                Tow.Locations.vehicle.spawncoords,
+                Tow.Locations.vehicle.coords.h or 180.0,
+                true,
+                true
+            )
             SetModelAsNoLongerNeeded(Tow.Vehicles)
             SetEntityHeading(veh, Tow.Locations.vehicle.coords.h or 180.0)
             TaskWarpPedIntoVehicle(PlayerPedId(), veh, -1)
-            SetVehicleNumberPlateText(veh, "TOW")
+            SetVehicleNumberPlateText(veh, 'TOW')
             SetVehicleFuelLevel(veh, 100.0)
             SetVehicleEngineOn(veh, true, true, false)
             setUpPickup(data)
@@ -107,13 +132,13 @@ Kora.interact.addBoxZone('towVehGet', Tow.Locations.vehicle.coords, vector3(3, 3
         end,
         canInteract = function()
             return not veh
-        end
+        end,
     },
     {
         label = Kora.lang('tow.detach'),
-        icon = "fas fa-car",
+        icon = 'fas fa-car',
         action = function()
-            local checkDist = Kora.callback.trigger("qb-tow:server:CheckDistance")
+            local checkDist = Kora.callback.trigger('qb-tow:server:CheckDistance')
             if not checkDist then
                 return
             end
@@ -121,13 +146,13 @@ Kora.interact.addBoxZone('towVehGet', Tow.Locations.vehicle.coords, vector3(3, 3
         end,
         canInteract = function()
             return veh and pickupVeh and towAttached and not delay
-        end
+        end,
     },
     {
         label = Kora.lang('tow.store'),
-        icon = "fas fa-car",
+        icon = 'fas fa-car',
         action = function()
-            local confirmed = Kora.callback.trigger("qb-tow:server:ReturnVehicle")
+            local confirmed = Kora.callback.trigger('qb-tow:server:ReturnVehicle')
             if not confirmed then
                 return
             end
@@ -142,8 +167,8 @@ Kora.interact.addBoxZone('towVehGet', Tow.Locations.vehicle.coords, vector3(3, 3
         end,
         canInteract = function()
             return veh and not delay
-        end
-    }
+        end,
+    },
 })
 
 local function addBlips()
@@ -152,7 +177,7 @@ local function addBlips()
         display = 4,
         scale = 0.8,
         shortRange = true,
-        name = "Tow Yard"
+        name = 'Tow Yard',
     })
 end
 

@@ -3,7 +3,9 @@ local function ownedCount(item)
     local data = exports.kora_core:getPlayerData() or {}
     local total = 0
     for _, entry in pairs(data.items or {}) do
-        if entry.name == item then total = total + (entry.amount or 0) end
+        if entry.name == item then
+            total = total + (entry.amount or 0)
+        end
     end
     return total
 end
@@ -15,7 +17,11 @@ end
 local function sellMaterials()
     local itemList = Kora.callback.trigger('kora_businesses:recycle:getPriceList')
     if not itemList then
-        Kora.bridge.sendNotify({ title = Kora.lang('recycle.title'), message = Kora.lang('recycle.error.too_far_to_sell'), type = 'error' })
+        Kora.bridge.sendNotify({
+            title = Kora.lang('recycle.title'),
+            message = Kora.lang('recycle.error.too_far_to_sell'),
+            type = 'error',
+        })
         return
     end
 
@@ -23,7 +29,9 @@ local function sellMaterials()
 
     local function buildItems()
         local items, names = {}, {}
-        for itemName in pairs(itemList) do names[#names + 1] = itemName end
+        for itemName in pairs(itemList) do
+            names[#names + 1] = itemName
+        end
         table.sort(names)
 
         for _, itemName in ipairs(names) do
@@ -35,7 +43,9 @@ local function sellMaterials()
                 local entry = {
                     id = 'material:' .. itemName,
                     label = item.label,
-                    description = Kora.lang('recycle.text.owned', owned) .. ' · ' .. Kora.lang('recycle.text.price', price),
+                    description = Kora.lang('recycle.text.owned', owned)
+                        .. ' · '
+                        .. Kora.lang('recycle.text.price', price),
                     image = item.image and 'nui://kora_inventory/images/' .. item.image,
                 }
                 if owned > 0 then
@@ -46,8 +56,12 @@ local function sellMaterials()
                         submitLabel = Kora.lang('recycle.text.sell_submit'),
                         fields = {
                             {
-                                id = 'amount', label = Kora.lang('recycle.text.amount'), type = 'number',
-                                min = 1, max = max, default = math.max(1, math.min(tonumber(Recycle.SellDefaultAmount) or 1, max)),
+                                id = 'amount',
+                                label = Kora.lang('recycle.text.amount'),
+                                type = 'number',
+                                min = 1,
+                                max = max,
+                                default = math.max(1, math.min(tonumber(Recycle.SellDefaultAmount) or 1, max)),
                                 required = true,
                             },
                         },
@@ -61,15 +75,17 @@ local function sellMaterials()
     end
 
     local function buildNavigation(items)
-        return {{
-            id = 'materials',
-            label = Kora.lang('recycle.text.sell_materials'),
-            icon = 'DollarSign',
-            content = {
-                title = Kora.lang('recycle.text.sell_materials'),
-                blocks = {{ type = 'list', id = 'items', items = items }},
+        return {
+            {
+                id = 'materials',
+                label = Kora.lang('recycle.text.sell_materials'),
+                icon = 'DollarSign',
+                content = {
+                    title = Kora.lang('recycle.text.sell_materials'),
+                    blocks = { { type = 'list', id = 'items', items = items } },
+                },
             },
-        }}
+        }
     end
 
     local items = buildItems()
@@ -86,7 +102,9 @@ local function sellMaterials()
         navigation = buildNavigation(items),
 
         onAction = function(actionId, context)
-            if actionId ~= sellAction then return end
+            if actionId ~= sellAction then
+                return
+            end
 
             local itemName = (context.itemId or ''):match('^material:(.+)$')
             local amount = context.value and tonumber(context.value.amount)
@@ -99,7 +117,12 @@ local function sellMaterials()
                 return { notice = { tone = 'destructive', message = Kora.lang('recycle.error.nothing_to_sell') } }
             end
             if amount > maxPerSale(owned) then
-                return { notice = { tone = 'destructive', message = Kora.lang('recycle.error.not_enough', maxPerSale(owned)) } }
+                return {
+                    notice = {
+                        tone = 'destructive',
+                        message = Kora.lang('recycle.error.not_enough', maxPerSale(owned)),
+                    },
+                }
             end
 
             TriggerServerEvent('kora_businesses:recycle:sellItem', itemName, amount)
@@ -107,11 +130,17 @@ local function sellMaterials()
             Wait(500) -- let the inventory sync the sale before the counts are rebuilt
 
             itemList = Kora.callback.trigger('kora_businesses:recycle:getPriceList')
-            if not itemList then return end
+            if not itemList then
+                return
+            end
 
             local refreshedItems = buildItems()
             if #refreshedItems == 0 then
-                Kora.bridge.sendNotify({ title = Kora.lang('recycle.title'), message = Kora.lang('recycle.error.nothing_to_sell'), type = 'error' })
+                Kora.bridge.sendNotify({
+                    title = Kora.lang('recycle.title'),
+                    message = Kora.lang('recycle.error.nothing_to_sell'),
+                    type = 'error',
+                })
                 return
             end
 
@@ -121,7 +150,11 @@ local function sellMaterials()
     })
 
     if #items == 0 then
-        Kora.bridge.sendNotify({ title = Kora.lang('recycle.title'), message = Kora.lang('recycle.error.nothing_to_sell'), type = 'error' })
+        Kora.bridge.sendNotify({
+            title = Kora.lang('recycle.title'),
+            message = Kora.lang('recycle.error.nothing_to_sell'),
+            type = 'error',
+        })
         return
     end
 
@@ -130,20 +163,32 @@ local function sellMaterials()
 end
 
 if Recycle.SellMaterials then
-    local ped = Kora.entities.create('s_m_m_dockwork_01', vector4(
-        Recycle.SellPed.x, Recycle.SellPed.y, Recycle.SellPed.z, Recycle.SellPed.w or 180.0
-    ), { freeze = true, invincible = true })
+    local ped = Kora.entities.create(
+        's_m_m_dockwork_01',
+        vector4(Recycle.SellPed.x, Recycle.SellPed.y, Recycle.SellPed.z, Recycle.SellPed.w or 180.0),
+        { freeze = true, invincible = true }
+    )
 
-    exports.kora_target:addEntity(ped, {{
-        icon = 'fas fa-dollar-sign',
-        label = Kora.lang('recycle.text.sell_materials'),
-        onSelect = sellMaterials,
-    }, {
-        icon = 'fas fa-box-open',
-        label = Kora.lang('recycle.text.hand_in_package'),
-        onSelect = function() if RecycleClient then RecycleClient.handIn() end end,
-        canInteract = function()
-            return Recycle.HandInAtSellPed ~= false and RecycleClient ~= nil and RecycleClient.canHandIn()
-        end,
-    }})
+    exports.kora_target:addEntity(
+        ped,
+        {
+            {
+                icon = 'fas fa-dollar-sign',
+                label = Kora.lang('recycle.text.sell_materials'),
+                onSelect = sellMaterials,
+            },
+            {
+                icon = 'fas fa-box-open',
+                label = Kora.lang('recycle.text.hand_in_package'),
+                onSelect = function()
+                    if RecycleClient then
+                        RecycleClient.handIn()
+                    end
+                end,
+                canInteract = function()
+                    return Recycle.HandInAtSellPed ~= false and RecycleClient ~= nil and RecycleClient.canHandIn()
+                end,
+            },
+        }
+    )
 end

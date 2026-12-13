@@ -13,7 +13,7 @@ Garbage.ReturnDistance = 10.0
 Garbage.Vehicle = 'trash2'
 
 Garbage.Peds = {
-    { model = 's_m_y_garbage', coords = vector4(-322.24, -1546.02, 30.02, 294.97) }
+    { model = 's_m_y_garbage', coords = vector4(-322.24, -1546.02, 30.02, 294.97) },
 }
 
 Garbage.BlipData = {
@@ -24,7 +24,7 @@ Garbage.BlipData = {
         color = 5,
         scale = 0.8,
         display = 4,
-    }
+    },
 }
 
 Garbage.Locations = {
