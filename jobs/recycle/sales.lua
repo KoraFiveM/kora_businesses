@@ -169,26 +169,23 @@ if Recycle.SellMaterials then
         { freeze = true, invincible = true }
     )
 
-    exports.kora_target:addEntity(
-        ped,
+    exports.kora_target:addEntity(ped, {
         {
-            {
-                icon = 'fas fa-dollar-sign',
-                label = Kora.lang('recycle.text.sell_materials'),
-                onSelect = sellMaterials,
-            },
-            {
-                icon = 'fas fa-box-open',
-                label = Kora.lang('recycle.text.hand_in_package'),
-                onSelect = function()
-                    if RecycleClient then
-                        RecycleClient.handIn()
-                    end
-                end,
-                canInteract = function()
-                    return Recycle.HandInAtSellPed ~= false and RecycleClient ~= nil and RecycleClient.canHandIn()
-                end,
-            },
-        }
-    )
+            icon = 'fas fa-dollar-sign',
+            label = Kora.lang('recycle.text.sell_materials'),
+            onSelect = sellMaterials,
+        },
+        {
+            icon = 'fas fa-box-open',
+            label = Kora.lang('recycle.text.hand_in_package'),
+            onSelect = function()
+                if RecycleClient then
+                    RecycleClient.handIn()
+                end
+            end,
+            canInteract = function()
+                return Recycle.HandInAtSellPed ~= false and RecycleClient ~= nil and RecycleClient.canHandIn()
+            end,
+        },
+    })
 end
