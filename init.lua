@@ -1,4 +1,3 @@
-
 if Globals and Kora and Kora.config and Kora.config.adopt then
     local businesses = {}
     for name, jobConfig in pairs(Globals) do

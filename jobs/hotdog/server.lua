@@ -1,12 +1,12 @@
-local Stock = {}      -- Stock[citizenid] = { common = n, rare = n, exotic = n }
-local Working = {}    -- Working[citizenid] = true while the deposit is held
-local soldTo = {}     -- soldTo[citizenid:pedNetId] = ms of the last sale, one sale per ped per cooldown
-local Preparing = {}  -- Preparing[citizenid] = true while a prepare round is live, blocks overlap
+local Stock = {} -- Stock[citizenid] = { common = n, rare = n, exotic = n }
+local Working = {} -- Working[citizenid] = true while the deposit is held
+local soldTo = {} -- soldTo[citizenid:pedNetId] = ms of the last sale, one sale per ped per cooldown
+local Preparing = {} -- Preparing[citizenid] = true while a prepare round is live, blocks overlap
 local function fail(msg)
     Kora.logging.warn('hotdog.action_refused', 'Hotdog action refused', { reason = tostring(msg) })
     return false
 end
-local function player(src) 
+local function player(src)
     return exports.kora_core:getPlayerData(src)
 end
 local function citizenId(src)
@@ -19,7 +19,9 @@ local function isHotdog(src)
     return p and p.job.name == 'hotdog'
 end
 local function skillData(src)
-    if GetResourceState('kora_skills') ~= 'started' then return nil end
+    if GetResourceState('kora_skills') ~= 'started' then
+        return nil
+    end
     return exports.kora_skills:getRep(src, Hotdog.Skill)
 end
 
@@ -36,7 +38,9 @@ end
 
 AddEventHandler('playerDropped', function()
     local cid = citizenId(source)
-    if cid then clearWorkingState(cid) end
+    if cid then
+        clearWorkingState(cid)
+    end
 end)
 
 Kora.callback.register('qb-hotdogjob:startWorking', function(src)
@@ -44,11 +48,15 @@ Kora.callback.register('qb-hotdogjob:startWorking', function(src)
     local cid = citizenId(src)
     assert(p and cid, Kora.lang('hotdog.error.player_not_found'))
     assert(isHotdog(src), Kora.lang('hotdog.error.not_vendor'))
-    if Working[cid] then return fail(Kora.lang('hotdog.error.already_working')) end
+    if Working[cid] then
+        return fail(Kora.lang('hotdog.error.already_working'))
+    end
     local deposit = tonumber(Hotdog.StandDeposit) or 0
     if deposit > 0 then
         local paid, err = exports.kora_core:removeMoney(src, 'bank', Hotdog.StandDeposit, 'hot dog deposit')
-        if not paid then return fail(err or Kora.lang('hotdog.error.no_money')) end
+        if not paid then
+            return fail(err or Kora.lang('hotdog.error.no_money'))
+        end
     end
     Working[cid] = true
     Stock[cid] = { common = 0, rare = 0, exotic = 0 }
@@ -58,8 +66,12 @@ end)
 Kora.callback.register('qb-hotdogjob:stopWorking', function(src)
     local cid = citizenId(src)
     local p = player(src)
-    if not cid or not p then return fail(Kora.lang('hotdog.error.player_not_found')) end
-    if not Working[cid] then return fail(Kora.lang('hotdog.error.no_stand_found')) end
+    if not cid or not p then
+        return fail(Kora.lang('hotdog.error.player_not_found'))
+    end
+    if not Working[cid] then
+        return fail(Kora.lang('hotdog.error.no_stand_found'))
+    end
 
     clearWorkingState(cid)
     exports.kora_core:addMoney(src, 'bank', Hotdog.StandDeposit, 'hot dog deposit')
@@ -68,8 +80,12 @@ end)
 
 Kora.callback.register('qb-hotdogjob:beginPreparing', function(src)
     local cid = citizenId(src)
-    if not cid or not Working[cid] then return fail(Kora.lang('hotdog.error.no_stand_found')) end
-    if Preparing[cid] then return  end
+    if not cid or not Working[cid] then
+        return fail(Kora.lang('hotdog.error.no_stand_found'))
+    end
+    if Preparing[cid] then
+        return
+    end
 
     Preparing[cid] = true
     local authorization = Kora.minigames.authorizeProof(src, 'keys', { amount = Hotdog.PrepareMinigameKeys })
@@ -78,16 +94,26 @@ end)
 
 Kora.callback.register('qb-hotdogjob:finishPreparing', function(src, proof, authorization)
     local cid = citizenId(src)
-    if not cid or not Working[cid] then Preparing[cid] = nil; return end
-    if not Preparing[cid] then return fail(Kora.lang('hotdog.error.nothing_to_finish')) end
+    if not cid or not Working[cid] then
+        Preparing[cid] = nil
+        return
+    end
+    if not Preparing[cid] then
+        return fail(Kora.lang('hotdog.error.nothing_to_finish'))
+    end
     Preparing[cid] = nil
 
-    if type(proof) ~= 'string' or type(authorization) ~= 'string'
-        or not Kora.minigames.consumeProof(src, proof, 'keys', authorization) then
+    if
+        type(proof) ~= 'string'
+        or type(authorization) ~= 'string'
+        or not Kora.minigames.consumeProof(src, proof, 'keys', authorization)
+    then
         return fail(Kora.lang('hotdog.error.minigame_unverified'))
     end
 
-    if not skillData(src) then return fail(Kora.lang('hotdog.error.skills_required')) end
+    if not skillData(src) then
+        return fail(Kora.lang('hotdog.error.skills_required'))
+    end
     local won = Kora.rewards.generate(Hotdog.PrepareRewards)[1]
     local quality = won.name
     local level = levelFor(src)
@@ -105,9 +131,13 @@ end)
 
 Kora.callback.register('qb-hotdogjob:sell', function(src, netId, quality, amount)
     local cid = citizenId(src)
-    if not cid or not Working[cid] then return fail(Kora.lang('hotdog.error.no_stand_found')) end
+    if not cid or not Working[cid] then
+        return fail(Kora.lang('hotdog.error.no_stand_found'))
+    end
 
-    if not Kora.guard.rate(src, 'hotdog:sell', 20, 10000) then return false end
+    if not Kora.guard.rate(src, 'hotdog:sell', 20, 10000) then
+        return false
+    end
     netId = tonumber(netId)
     local ped = netId and NetworkGetEntityFromNetworkId(netId) or 0
     local playerPed = GetPlayerPed(src)
@@ -122,13 +152,25 @@ Kora.callback.register('qb-hotdogjob:sell', function(src, netId, quality, amount
         end
         local key = cid .. ':' .. netId
         local now = GetGameTimer()
-        if soldTo[key] and now - soldTo[key] < Hotdog.PedCooldown then return fail(Kora.lang('hotdog.error.nothing_to_sell')) end
+        if soldTo[key] and now - soldTo[key] < Hotdog.PedCooldown then
+            return fail(Kora.lang('hotdog.error.nothing_to_sell'))
+        end
         soldTo[key] = now
-        SetTimeout(Hotdog.PedCooldown, function() if soldTo[key] == now then soldTo[key] = nil end end)
+        SetTimeout(Hotdog.PedCooldown, function()
+            if soldTo[key] == now then
+                soldTo[key] = nil
+            end
+        end)
     end
     amount = math.floor(tonumber(amount) or 0)
     local stock = Stock[cid]
-    if type(quality) ~= 'string' or not Hotdog.Stock[quality] or not stock or amount <= 0 or stock[quality] < amount then
+    if
+        type(quality) ~= 'string'
+        or not Hotdog.Stock[quality]
+        or not stock
+        or amount <= 0
+        or stock[quality] < amount
+    then
         return fail(Kora.lang('hotdog.error.nothing_to_sell'))
     end
 

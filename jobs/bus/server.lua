@@ -8,9 +8,13 @@ local function now()
 end
 
 local function getRoute(id)
-    if type(id) ~= 'string' then return nil end
+    if type(id) ~= 'string' then
+        return nil
+    end
     for i = 1, #Bus.Routes do
-        if Bus.Routes[i].id == id then return Bus.Routes[i] end
+        if Bus.Routes[i].id == id then
+            return Bus.Routes[i]
+        end
     end
 end
 
@@ -30,10 +34,14 @@ end
 
 local function awardXp(source, amount)
     amount = math.floor(amount)
-    if amount <= 0 then return 0 end
+    if amount <= 0 then
+        return 0
+    end
 
     local ok, added, reason = pcall(Kora.skills.add, source, Bus.Skill, amount)
-    if ok and added then return amount end
+    if ok and added then
+        return amount
+    end
 
     Kora.logging.warn('bus.xp_failed', 'Bus driving XP award failed', {
         playerId = source,
@@ -45,7 +53,9 @@ end
 
 local function pay(source, amount, reason)
     amount = math.floor(amount)
-    if amount <= 0 then return 0 end
+    if amount <= 0 then
+        return 0
+    end
     if not exports.kora_core:addMoney(source, 'bank', amount, reason) then
         return nil
     end
@@ -58,20 +68,28 @@ local function isBusDriver(source)
 end
 
 local function getBus(state)
-    if not state or not state.vehicleNet then return 0 end
+    if not state or not state.vehicleNet then
+        return 0
+    end
     local vehicle = NetworkGetEntityFromNetworkId(state.vehicleNet)
-    if vehicle == 0 or not DoesEntityExist(vehicle) then return 0 end
+    if vehicle == 0 or not DoesEntityExist(vehicle) then
+        return 0
+    end
     return vehicle
 end
 
 local function deleteBus(state)
     local vehicle = getBus(state)
-    if vehicle ~= 0 then DeleteEntity(vehicle) end
+    if vehicle ~= 0 then
+        DeleteEntity(vehicle)
+    end
 end
 
 local function isDriving(source, vehicle)
     local ped = GetPlayerPed(source)
-    if ped == 0 or vehicle == 0 then return false end
+    if ped == 0 or vehicle == 0 then
+        return false
+    end
     return GetVehiclePedIsIn(ped, false) == vehicle and GetPedInVehicleSeat(vehicle, -1) == ped
 end
 
@@ -86,7 +104,9 @@ end
 
 local function nearDepotPed(source)
     for _, ped in ipairs(Bus.Depot.peds) do
-        if Kora.distance.player(source, ped.coords, Bus.StartDistance) then return true end
+        if Kora.distance.player(source, ped.coords, Bus.StartDistance) then
+            return true
+        end
     end
     return false
 end
@@ -102,7 +122,9 @@ local function freeSpawn()
                 break
             end
         end
-        if not blocked then return spawn end
+        if not blocked then
+            return spawn
+        end
     end
 end
 
@@ -119,19 +141,31 @@ end
 ---Starts a route: checks job, level and position, then spawns the bus server-side.
 ---Returns the route summary plus `vehicleNet` and `plate`, or `false, reason`.
 Kora.callback.register('kora_businesses:bus:start', function(source, routeId)
-    if onRoute[source] then return false, 'already_on_route' end
-    if not isBusDriver(source) then return false, 'not_bus_driver' end
+    if onRoute[source] then
+        return false, 'already_on_route'
+    end
+    if not isBusDriver(source) then
+        return false, 'not_bus_driver'
+    end
 
     local route = getRoute(routeId)
-    if not route then return false, 'unknown_route' end
+    if not route then
+        return false, 'unknown_route'
+    end
 
     local level = skillLevel(source)
-    if level < route.level then return false, 'level_too_low', route.level end
+    if level < route.level then
+        return false, 'level_too_low', route.level
+    end
 
-    if not nearDepotPed(source) then return false, 'too_far' end
+    if not nearDepotPed(source) then
+        return false, 'too_far'
+    end
 
     local spawn = freeSpawn()
-    if not spawn then return false, 'no_space' end
+    if not spawn then
+        return false, 'no_space'
+    end
 
     local vehicleNet, err = Kora.entities.createVehicle(route.vehicle, spawn, 'automobile')
     if not vehicleNet then
@@ -168,23 +202,43 @@ end, { rateLimit = { max = 5, window = 10000 } })
 ---Returns `{ boarding, alighting, dwellMs }` or `false, reason`.
 Kora.callback.register('kora_businesses:bus:arrive', function(source, stopIndex)
     local state = onRoute[source]
-    if not state then return false, 'no_route' end
-    if state.pending then return false, 'already_boarding' end
-    if stopIndex ~= state.stopIndex then return false, 'wrong_stop' end
-    if not isBusDriver(source) then return false, 'not_bus_driver' end
+    if not state then
+        return false, 'no_route'
+    end
+    if state.pending then
+        return false, 'already_boarding'
+    end
+    if stopIndex ~= state.stopIndex then
+        return false, 'wrong_stop'
+    end
+    if not isBusDriver(source) then
+        return false, 'not_bus_driver'
+    end
 
     local stop = state.route.stops[state.stopIndex]
-    if not stop then return false, 'route_complete' end
+    if not stop then
+        return false, 'route_complete'
+    end
 
     local vehicle = getBus(state)
-    if vehicle == 0 then return false, 'no_bus' end
-    if not isDriving(source, vehicle) then return false, 'not_driving' end
-    if distance(GetEntityCoords(vehicle), stop) > Bus.StopRadius then return false, 'not_at_stop' end
-    if speedOf(vehicle) > Bus.StopMaxSpeed then return false, 'moving' end
+    if vehicle == 0 then
+        return false, 'no_bus'
+    end
+    if not isDriving(source, vehicle) then
+        return false, 'not_driving'
+    end
+    if distance(GetEntityCoords(vehicle), stop) > Bus.StopRadius then
+        return false, 'not_at_stop'
+    end
+    if speedOf(vehicle) > Bus.StopMaxSpeed then
+        return false, 'moving'
+    end
 
     -- Refuse impossible stop-to-stop times (teleporting or skipping the drive).
     local minimumMs = distance(state.lastStopCoords, stop) / Bus.MaxAverageSpeed * 1000
-    if now() - state.lastStopAt < minimumMs then return false, 'too_fast' end
+    if now() - state.lastStopAt < minimumMs then
+        return false, 'too_fast'
+    end
 
     local lastStop = state.stopIndex == #state.route.stops
     local alighting = lastStop and state.onboard or math.random(0, state.onboard)
@@ -206,19 +260,27 @@ end, { rateLimit = { max = 10, window = 10000 } })
 ---stop early cancels the boarding so the driver can come back and stop again.
 Kora.callback.register('kora_businesses:bus:depart', function(source, stopIndex)
     local state = onRoute[source]
-    if not state or not state.pending then return false, 'not_boarding' end
-    if stopIndex ~= state.stopIndex then return false, 'wrong_stop' end
+    if not state or not state.pending then
+        return false, 'not_boarding'
+    end
+    if stopIndex ~= state.stopIndex then
+        return false, 'wrong_stop'
+    end
 
     local stop = state.route.stops[state.stopIndex]
     local vehicle = getBus(state)
-    if vehicle == 0 then return false, 'no_bus' end
+    if vehicle == 0 then
+        return false, 'no_bus'
+    end
 
     if distance(GetEntityCoords(vehicle), stop) > Bus.StopRadius then
         state.pending = nil
         return false, 'left_stop'
     end
 
-    if now() < state.pending.readyAt then return false, 'still_boarding' end
+    if now() < state.pending.readyAt then
+        return false, 'still_boarding'
+    end
 
     local pending = state.pending
     state.pending = nil
@@ -254,14 +316,26 @@ end, { rateLimit = { max = 10, window = 10000 } })
 ---Returns `{ paid, xp, earned, totalXp, level }` or `false, reason`.
 Kora.callback.register('kora_businesses:bus:finish', function(source)
     local state = onRoute[source]
-    if not state then return false, 'no_route' end
-    if state.stopIndex <= #state.route.stops then return false, 'route_unfinished' end
-    if state.finishing then return false, 'busy' end
+    if not state then
+        return false, 'no_route'
+    end
+    if state.stopIndex <= #state.route.stops then
+        return false, 'route_unfinished'
+    end
+    if state.finishing then
+        return false, 'busy'
+    end
 
     local vehicle = getBus(state)
-    if vehicle == 0 then return false, 'no_bus' end
-    if not isDriving(source, vehicle) then return false, 'not_driving' end
-    if distance(GetEntityCoords(vehicle), Bus.Depot.coords) > Bus.ReturnDistance then return false, 'not_at_depot' end
+    if vehicle == 0 then
+        return false, 'no_bus'
+    end
+    if not isDriving(source, vehicle) then
+        return false, 'not_driving'
+    end
+    if distance(GetEntityCoords(vehicle), Bus.Depot.coords) > Bus.ReturnDistance then
+        return false, 'not_at_depot'
+    end
 
     state.finishing = true
     local multiplier = levelMultiplier(state.level)
@@ -315,7 +389,9 @@ AddEventHandler('playerDropped', function()
 end)
 
 AddEventHandler('onResourceStop', function(resource)
-    if resource ~= GetCurrentResourceName() then return end
+    if resource ~= GetCurrentResourceName() then
+        return
+    end
     for _, state in pairs(onRoute) do
         deleteBus(state)
     end

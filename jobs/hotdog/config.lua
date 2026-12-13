@@ -9,10 +9,18 @@ Hotdog.SaleXp = { common = 1, rare = 2, exotic = 3 }
 
 function Hotdog.batchSize(level, rarity)
     level = tonumber(level) or 1
-    if level >= 90 then return 4 end
-    if rarity == 'exotic' and level >= 70 then return 3 end
-    if rarity == 'rare' and level >= 30 then return 2 end
-    if rarity == 'common' and level >= 15 then return 2 end
+    if level >= 90 then
+        return 4
+    end
+    if rarity == 'exotic' and level >= 70 then
+        return 3
+    end
+    if rarity == 'rare' and level >= 30 then
+        return 2
+    end
+    if rarity == 'common' and level >= 15 then
+        return 2
+    end
     return 1
 end
 
@@ -59,7 +67,7 @@ Hotdog.Stock = {
                 min = 11,
                 max = 15,
             },
-        }
+        },
     },
     ['rare'] = {
         Max = {
@@ -86,7 +94,7 @@ Hotdog.Stock = {
                 min = 9,
                 max = 12,
             },
-        }
+        },
     },
     ['common'] = {
         Max = {
@@ -113,7 +121,7 @@ Hotdog.Stock = {
                 min = 7,
                 max = 9,
             },
-        }
+        },
     },
 }
 Globals.Hotdog = Hotdog

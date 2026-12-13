@@ -1,30 +1,43 @@
 local state = { vehicle = 0, coords = nil, speed = 0.0, engineHealth = nil, bodyHealth = nil, nextTyreRoll = 0 }
 
 local function eligible(vehicle)
-    return vehicle ~= 0 and GetPedInVehicleSeat(vehicle, -1) == PlayerPedId()
+    return vehicle ~= 0
+        and GetPedInVehicleSeat(vehicle, -1) == PlayerPedId()
         and not Mechanic.damage.excludedClasses[GetVehicleClass(vehicle)]
 end
 
 local function lowerHealth(vehicle, getter, setter, amount)
-    if amount <= 0 then return end
+    if amount <= 0 then
+        return
+    end
     setter(vehicle, math.max(-4000.0, getter(vehicle) - amount))
 end
 
 local function reset(vehicle)
-    if state.vehicle ~= 0 and DoesEntityExist(state.vehicle) then SetVehicleEngineTorqueMultiplier(state.vehicle, 1.0) end
+    if state.vehicle ~= 0 and DoesEntityExist(state.vehicle) then
+        SetVehicleEngineTorqueMultiplier(state.vehicle, 1.0)
+    end
     state.vehicle, state.coords, state.speed = vehicle or 0, nil, 0.0
     state.engineHealth, state.bodyHealth, state.nextTyreRoll = nil, nil, 0
 end
 
 local function rollTyreBurst(vehicle, speed)
     local tyres = Mechanic.damage.tyres
-    if not tyres.enabled or speed < tyres.minSpeed or GetVehicleEngineHealth(vehicle) > tyres.minEngineHealth then return end
+    if not tyres.enabled or speed < tyres.minSpeed or GetVehicleEngineHealth(vehicle) > tyres.minEngineHealth then
+        return
+    end
     local now = GetGameTimer()
-    if now < state.nextTyreRoll then return end
+    if now < state.nextTyreRoll then
+        return
+    end
     state.nextTyreRoll = now + tyres.checkInterval
-    if math.random() >= tyres.chance then return end
+    if math.random() >= tyres.chance then
+        return
+    end
     local wheels = GetVehicleNumberOfWheels(vehicle)
-    if wheels > 0 then SetVehicleTyreBurst(vehicle, math.random(0, wheels - 1), tyres.burstOnRims, 1000.0) end
+    if wheels > 0 then
+        SetVehicleTyreBurst(vehicle, math.random(0, wheels - 1), tyres.burstOnRims, 1000.0)
+    end
 end
 
 -- Only runs while the player drives an eligible vehicle: kora_lib's cache
@@ -32,8 +45,12 @@ end
 local damageWorkerRunning = false
 
 local function startDamageWorker()
-    if damageWorkerRunning then return end
-    if not eligible(GetVehiclePedIsIn(PlayerPedId(), false)) then return end
+    if damageWorkerRunning then
+        return
+    end
+    if not eligible(GetVehiclePedIsIn(PlayerPedId(), false)) then
+        return
+    end
 
     damageWorkerRunning = true
     CreateThread(function()
@@ -42,11 +59,17 @@ local function startDamageWorker()
             local ped = PlayerPedId()
             local vehicle = GetVehiclePedIsIn(ped, false)
             if not eligible(vehicle) then
-                if state.vehicle ~= 0 then reset(0) end
+                if state.vehicle ~= 0 then
+                    reset(0)
+                end
                 break
             end
-            if not Mechanic.damage.enabled then goto continue end
-            if state.vehicle ~= vehicle then reset(vehicle) end
+            if not Mechanic.damage.enabled then
+                goto continue
+            end
+            if state.vehicle ~= vehicle then
+                reset(vehicle)
+            end
 
             local coords, speed = GetEntityCoords(vehicle), GetEntitySpeed(vehicle)
             local engineHealth, bodyHealth = GetVehicleEngineHealth(vehicle), GetVehicleBodyHealth(vehicle)
@@ -54,8 +77,18 @@ local function startDamageWorker()
                 local distance = #(coords - state.coords)
                 if Mechanic.damage.distanceWear.enabled and speed >= Mechanic.damage.distanceWear.minSpeed then
                     local km = distance / 1000.0
-                    lowerHealth(vehicle, GetVehicleEngineHealth, SetVehicleEngineHealth, km * Mechanic.damage.distanceWear.enginePerKm)
-                    lowerHealth(vehicle, GetVehicleBodyHealth, SetVehicleBodyHealth, km * Mechanic.damage.distanceWear.bodyPerKm)
+                    lowerHealth(
+                        vehicle,
+                        GetVehicleEngineHealth,
+                        SetVehicleEngineHealth,
+                        km * Mechanic.damage.distanceWear.enginePerKm
+                    )
+                    lowerHealth(
+                        vehicle,
+                        GetVehicleBodyHealth,
+                        SetVehicleBodyHealth,
+                        km * Mechanic.damage.distanceWear.bodyPerKm
+                    )
                 end
 
                 local speedLoss = state.speed - speed
@@ -64,11 +97,35 @@ local function startDamageWorker()
                 -- Native health loss since our previous sample is persistent crash
                 -- evidence, unlike HasEntityCollidedWithAnything (current frame only).
                 local minHealthLoss = Mechanic.damage.collision.minNativeHealthLoss or 1.0
-                local collisionDamage = state.engineHealth and state.bodyHealth
-                    and (engineHealth < state.engineHealth - minHealthLoss or bodyHealth < state.bodyHealth - minHealthLoss)
-                if Mechanic.damage.collision.enabled and collisionDamage and speedLoss >= Mechanic.damage.collision.minSpeedLoss then
-                    lowerHealth(vehicle, GetVehicleEngineHealth, SetVehicleEngineHealth, math.min(Mechanic.damage.collision.maxEngineDamage, speedLoss * Mechanic.damage.collision.engineDamagePerSpeedLoss))
-                    lowerHealth(vehicle, GetVehicleBodyHealth, SetVehicleBodyHealth, math.min(Mechanic.damage.collision.maxBodyDamage, speedLoss * Mechanic.damage.collision.bodyDamagePerSpeedLoss))
+                local collisionDamage = state.engineHealth
+                    and state.bodyHealth
+                    and (
+                        engineHealth < state.engineHealth - minHealthLoss
+                        or bodyHealth < state.bodyHealth - minHealthLoss
+                    )
+                if
+                    Mechanic.damage.collision.enabled
+                    and collisionDamage
+                    and speedLoss >= Mechanic.damage.collision.minSpeedLoss
+                then
+                    lowerHealth(
+                        vehicle,
+                        GetVehicleEngineHealth,
+                        SetVehicleEngineHealth,
+                        math.min(
+                            Mechanic.damage.collision.maxEngineDamage,
+                            speedLoss * Mechanic.damage.collision.engineDamagePerSpeedLoss
+                        )
+                    )
+                    lowerHealth(
+                        vehicle,
+                        GetVehicleBodyHealth,
+                        SetVehicleBodyHealth,
+                        math.min(
+                            Mechanic.damage.collision.maxBodyDamage,
+                            speedLoss * Mechanic.damage.collision.bodyDamagePerSpeedLoss
+                        )
+                    )
                 end
             end
             rollTyreBurst(vehicle, speed)
@@ -76,7 +133,9 @@ local function startDamageWorker()
             local limp = Mechanic.damage.limpMode
             if limp.enabled and GetVehicleEngineHealth(vehicle) <= limp.engineHealthThreshold then
                 SetVehicleEngineTorqueMultiplier(vehicle, limp.torqueMultiplier)
-                if speed >= limp.stallMinSpeed and math.random() < limp.stallChance then SetVehicleEngineOn(vehicle, false, true, true) end
+                if speed >= limp.stallMinSpeed and math.random() < limp.stallChance then
+                    SetVehicleEngineOn(vehicle, false, true, true)
+                end
             else
                 SetVehicleEngineTorqueMultiplier(vehicle, 1.0)
             end
@@ -96,11 +155,15 @@ end
 
 watchDriving()
 AddEventHandler('onClientResourceStart', function(resource)
-    if resource == 'kora_lib' then watchDriving() end
+    if resource == 'kora_lib' then
+        watchDriving()
+    end
 end)
 
 AddEventHandler('onClientResourceStop', function(resource)
-    if resource == GetCurrentResourceName() then reset(0) end
+    if resource == GetCurrentResourceName() then
+        reset(0)
+    end
 end)
 
 local function notify(message, kind)
@@ -119,7 +182,10 @@ end
 -- return a strict boolean.
 local function canRepair()
     local job = playerJob()
-    return isOnDuty(job) and (job.name == Mechanic.roles.fullRepairJob or job.type == Mechanic.roles.automotiveType) and true or false
+    return isOnDuty(job)
+            and (job.name == Mechanic.roles.fullRepairJob or job.type == Mechanic.roles.automotiveType)
+            and true
+        or false
 end
 
 local function canFullRepair()
@@ -129,19 +195,29 @@ end
 
 -- True when the vehicle is inside a configured shop/repair bay (the garages list).
 local function inShopZone(entity)
-    if not Mechanic.interaction.requireShopZone then return true end
-    if not entity or not DoesEntityExist(entity) then return false end
+    if not Mechanic.interaction.requireShopZone then
+        return true
+    end
+    if not entity or not DoesEntityExist(entity) then
+        return false
+    end
     local coords = GetEntityCoords(entity)
     for _, bay in ipairs(Mechanic.fullRepair.garages) do
-        if #(coords - bay) <= Mechanic.fullRepair.garageRadius then return true end
+        if #(coords - bay) <= Mechanic.fullRepair.garageRadius then
+            return true
+        end
     end
     return false
 end
 
 local function canUseBodyshop(entity)
     local job = playerJob()
-    if not isOnDuty(job) then return false end
-    if not (Mechanic.roles.bodyshopJobs[job.name] or Mechanic.roles.bodyshopTypes[job.type]) then return false end
+    if not isOnDuty(job) then
+        return false
+    end
+    if not (Mechanic.roles.bodyshopJobs[job.name] or Mechanic.roles.bodyshopTypes[job.type]) then
+        return false
+    end
     return inShopZone(entity)
 end
 
@@ -149,53 +225,112 @@ local function servicePayload(action, vehicle)
     if action == 'paint' then
         local primary, secondary = GetVehicleColours(vehicle)
         local response = Kora.nui.openInputDialog({
-            { id = 'primary', label = Kora.lang('mechanic.primary_paint'), type = 'number', default = primary, min = Mechanic.cosmetics.paintColourMin, max = Mechanic.cosmetics.paintColourMax, required = true },
-            { id = 'secondary', label = Kora.lang('mechanic.secondary_paint'), type = 'number', default = secondary, min = Mechanic.cosmetics.paintColourMin, max = Mechanic.cosmetics.paintColourMax, required = true },
+            {
+                id = 'primary',
+                label = Kora.lang('mechanic.primary_paint'),
+                type = 'number',
+                default = primary,
+                min = Mechanic.cosmetics.paintColourMin,
+                max = Mechanic.cosmetics.paintColourMax,
+                required = true,
+            },
+            {
+                id = 'secondary',
+                label = Kora.lang('mechanic.secondary_paint'),
+                type = 'number',
+                default = secondary,
+                min = Mechanic.cosmetics.paintColourMin,
+                max = Mechanic.cosmetics.paintColourMax,
+                required = true,
+            },
         }, 'Respray vehicle', 'GTA palette indices; both colours are applied after the service.')
-        if not response or response.cancelled then return nil end
+        if not response or response.cancelled then
+            return nil
+        end
         return { primary = math.floor(response.values.primary), secondary = math.floor(response.values.secondary) }
     end
     if action == 'bumpers' then
         SetVehicleModKit(vehicle, 0)
         local front, rear = GetVehicleMod(vehicle, 1), GetVehicleMod(vehicle, 2)
         local response = Kora.nui.openInputDialog({
-            { id = 'front', label = Kora.lang('mechanic.front_bumper'), type = 'number', default = front, min = -1, max = Mechanic.cosmetics.bumperModMax, required = true },
-            { id = 'rear', label = Kora.lang('mechanic.rear_bumper'), type = 'number', default = rear, min = -1, max = Mechanic.cosmetics.bumperModMax, required = true },
+            {
+                id = 'front',
+                label = Kora.lang('mechanic.front_bumper'),
+                type = 'number',
+                default = front,
+                min = -1,
+                max = Mechanic.cosmetics.bumperModMax,
+                required = true,
+            },
+            {
+                id = 'rear',
+                label = Kora.lang('mechanic.rear_bumper'),
+                type = 'number',
+                default = rear,
+                min = -1,
+                max = Mechanic.cosmetics.bumperModMax,
+                required = true,
+            },
         }, 'Customise bumpers', 'Values are clamped to variations supported by this vehicle.')
-        if not response or response.cancelled then return nil end
+        if not response or response.cancelled then
+            return nil
+        end
         return { front = math.floor(response.values.front), rear = math.floor(response.values.rear) }
     end
     return {}
 end
 
 local function durationFor(action)
-    if action == 'fullRepair' then return Mechanic.fullRepair.duration end
-    if action == 'roadsideRepair' then return Mechanic.roadsideRepair.duration end
+    if action == 'fullRepair' then
+        return Mechanic.fullRepair.duration
+    end
+    if action == 'roadsideRepair' then
+        return Mechanic.roadsideRepair.duration
+    end
     return Mechanic.cosmetics.duration
 end
 
 local function labelFor(action)
-    if action == 'fullRepair' then return Mechanic.fullRepair.label end
-    if action == 'roadsideRepair' then return Mechanic.roadsideRepair.label end
-    if action == 'paint' then return 'Respraying vehicle' end
+    if action == 'fullRepair' then
+        return Mechanic.fullRepair.label
+    end
+    if action == 'roadsideRepair' then
+        return Mechanic.roadsideRepair.label
+    end
+    if action == 'paint' then
+        return 'Respraying vehicle'
+    end
     return 'Fitting bumper components'
 end
 
 local function beginService(action, vehicle)
-    if not vehicle or vehicle == 0 or not DoesEntityExist(vehicle) then return end
+    if not vehicle or vehicle == 0 or not DoesEntityExist(vehicle) then
+        return
+    end
     local payload = servicePayload(action, vehicle)
-    if payload == nil then return end
+    if payload == nil then
+        return
+    end
     local netId = NetworkGetEntityIsNetworked(vehicle) and NetworkGetNetworkIdFromEntity(vehicle) or 0
-    if not netId or netId == 0 then return notify('This vehicle is not networked and cannot be serviced.', 'error') end
+    if not netId or netId == 0 then
+        return notify('This vehicle is not networked and cannot be serviced.', 'error')
+    end
 
     local allowed, permitOrReason = Kora.callback.trigger('kora_businesses:mechanic:permit', action, netId)
-    if not allowed then return notify(permitOrReason or 'Service could not be authorised.', 'error') end
+    if not allowed then
+        return notify(permitOrReason or 'Service could not be authorised.', 'error')
+    end
 
     local completed = Kora.progressbar.start({
-        label = labelFor(action), duration = durationFor(action), canCancel = true,
-        scenario = { name = 'WORLD_HUMAN_VEHICLE_MECHANIC' }, disable = { move = true, combat = true },
+        label = labelFor(action),
+        duration = durationFor(action),
+        canCancel = true,
+        scenario = { name = 'WORLD_HUMAN_VEHICLE_MECHANIC' },
+        disable = { move = true, combat = true },
     })
-    if not completed then return notify('Service cancelled.', 'warning') end
+    if not completed then
+        return notify('Service cancelled.', 'warning')
+    end
     TriggerServerEvent('kora_businesses:server:serviceCompleted', permitOrReason, payload)
 end
 
@@ -211,8 +346,12 @@ end
 
 RegisterNetEvent('kora_businesses:client:serviceApplied', function(action, netId, payload)
     local vehicle = NetworkGetEntityFromNetworkId(netId)
-    if not vehicle or vehicle == 0 or not DoesEntityExist(vehicle)
-        or not Kora.entities.requestControl(vehicle, 2000) then
+    if
+        not vehicle
+        or vehicle == 0
+        or not DoesEntityExist(vehicle)
+        or not Kora.entities.requestControl(vehicle, 2000)
+    then
         return notify('Could not obtain control of the vehicle. Try again.', 'error')
     end
 
@@ -225,9 +364,14 @@ RegisterNetEvent('kora_businesses:client:serviceApplied', function(action, netId
         SetVehicleUndriveable(vehicle, false)
         notify('Full repair completed.', 'success')
     elseif action == 'roadsideRepair' then
-        SetVehicleEngineHealth(vehicle, math.max(GetVehicleEngineHealth(vehicle), Mechanic.roadsideRepair.engineHealthFloor))
+        SetVehicleEngineHealth(
+            vehicle,
+            math.max(GetVehicleEngineHealth(vehicle), Mechanic.roadsideRepair.engineHealthFloor)
+        )
         SetVehicleBodyHealth(vehicle, math.max(GetVehicleBodyHealth(vehicle), Mechanic.roadsideRepair.bodyHealthFloor))
-        if Mechanic.roadsideRepair.repairOneTyre then fixOneTyre(vehicle) end
+        if Mechanic.roadsideRepair.repairOneTyre then
+            fixOneTyre(vehicle)
+        end
         SetVehicleUndriveable(vehicle, false)
         notify('Vehicle stabilised. It still needs a full garage repair.', 'success')
     elseif action == 'paint' then
@@ -248,10 +392,50 @@ end)
 -- coroutine because dialogs, callbacks and progress bars all yield.
 local function mechanicTargetOptions()
     return {
-        { icon = 'fas fa-wrench', label = Kora.lang('mechanic.full_repair'), onSelect = function(entity) CreateThread(function() beginService('fullRepair', entity) end) end, canInteract = canFullRepair, distance = Mechanic.interaction.distance },
-        { icon = 'fas fa-truck-pickup', label = Kora.lang('mechanic.roadside'), onSelect = function(entity) CreateThread(function() beginService('roadsideRepair', entity) end) end, canInteract = canRepair, distance = Mechanic.interaction.distance },
-        { icon = 'fas fa-paint-roller', label = Kora.lang('mechanic.respray'), onSelect = function(entity) CreateThread(function() beginService('paint', entity) end) end, canInteract = canUseBodyshop, distance = Mechanic.interaction.distance },
-        { icon = 'fas fa-car', label = Kora.lang('mechanic.bumpers'), onSelect = function(entity) CreateThread(function() beginService('bumpers', entity) end) end, canInteract = canUseBodyshop, distance = Mechanic.interaction.distance },
+        {
+            icon = 'fas fa-wrench',
+            label = Kora.lang('mechanic.full_repair'),
+            onSelect = function(entity)
+                CreateThread(function()
+                    beginService('fullRepair', entity)
+                end)
+            end,
+            canInteract = canFullRepair,
+            distance = Mechanic.interaction.distance,
+        },
+        {
+            icon = 'fas fa-truck-pickup',
+            label = Kora.lang('mechanic.roadside'),
+            onSelect = function(entity)
+                CreateThread(function()
+                    beginService('roadsideRepair', entity)
+                end)
+            end,
+            canInteract = canRepair,
+            distance = Mechanic.interaction.distance,
+        },
+        {
+            icon = 'fas fa-paint-roller',
+            label = Kora.lang('mechanic.respray'),
+            onSelect = function(entity)
+                CreateThread(function()
+                    beginService('paint', entity)
+                end)
+            end,
+            canInteract = canUseBodyshop,
+            distance = Mechanic.interaction.distance,
+        },
+        {
+            icon = 'fas fa-car',
+            label = Kora.lang('mechanic.bumpers'),
+            onSelect = function(entity)
+                CreateThread(function()
+                    beginService('bumpers', entity)
+                end)
+            end,
+            canInteract = canUseBodyshop,
+            distance = Mechanic.interaction.distance,
+        },
     }
 end
 
@@ -263,13 +447,17 @@ local function unregisterTargets()
     local id = mechanicTargetId
     mechanicTargetId = nil
     if id and GetResourceState('kora_target') == 'started' then
-        pcall(function() exports.kora_target:removeGlobalType('vehicle', id) end)
+        pcall(function()
+            exports.kora_target:removeGlobalType('vehicle', id)
+        end)
     end
 end
 
 local function registerTargets()
     unregisterTargets()
-    if GetResourceState('kora_target') ~= 'started' then return false end
+    if GetResourceState('kora_target') ~= 'started' then
+        return false
+    end
     local ok, id = pcall(function()
         return exports.kora_target:addGlobalType('vehicle', mechanicTargetOptions(), Mechanic.interaction.distance)
     end)
@@ -277,12 +465,18 @@ local function registerTargets()
         mechanicTargetId = id
         return true
     end
-    Kora.logging.error('mechanic.target_registration_failed', 'Mechanic target registration failed', { error = tostring(id) })
+    Kora.logging.error(
+        'mechanic.target_registration_failed',
+        'Mechanic target registration failed',
+        { error = tostring(id) }
+    )
     return false
 end
 
 AddEventHandler('onClientResourceStart', function(name)
-    if name == 'kora_target' then registerTargets() end
+    if name == 'kora_target' then
+        registerTargets()
+    end
 end)
 
 -- Declared after the locals above so the handler can see them.
@@ -297,5 +491,7 @@ end)
 -- kora_businesses can start after kora_target; this covers that case once.
 CreateThread(function()
     Wait(0)
-    if not mechanicTargetId then registerTargets() end
+    if not mechanicTargetId then
+        registerTargets()
+    end
 end)

@@ -13,10 +13,7 @@ local function newRoute()
         available[i], available[j] = available[j], available[i]
     end
 
-    local stopCount = math.min(
-        math.random(Garbage.MinStops, Garbage.MaxStops),
-        #available
-    )
+    local stopCount = math.min(math.random(Garbage.MinStops, Garbage.MaxStops), #available)
 
     for i = 1, stopCount do
         route[i] = {
@@ -38,7 +35,9 @@ local function isGarbageJob(source)
 end
 
 local function getTruck(job)
-    if not job or not job.vehicleNet then return 0 end
+    if not job or not job.vehicleNet then
+        return 0
+    end
 
     local vehicle = NetworkGetEntityFromNetworkId(job.vehicleNet)
     if vehicle == 0 or not DoesEntityExist(vehicle) then
@@ -49,10 +48,14 @@ local function getTruck(job)
 end
 
 local function isNearEntity(source, entity, distance)
-    if entity == 0 then return false end
+    if entity == 0 then
+        return false
+    end
 
     local ped = GetPlayerPed(source)
-    if ped == 0 then return false end
+    if ped == 0 then
+        return false
+    end
 
     return #(GetEntityCoords(ped) - GetEntityCoords(entity)) <= distance
 end
@@ -103,13 +106,17 @@ Kora.callback.register('qb-garbagejob:setTruck', function(source, vehicleNet)
     end
 
     job.vehicleNet = vehicleNet
-    pcall(function() Kora.bridge.giveKeys(source, 'GARBAGE') end)
+    pcall(function()
+        Kora.bridge.giveKeys(source, 'GARBAGE')
+    end)
     return true
 end)
 
 Kora.callback.register('qb-garbagejob:collectBag', function(source, stopId)
     local job = onJob[source]
-    if not job then return false end
+    if not job then
+        return false
+    end
 
     local current = getCurrentStop(job)
     if not current or current.stop ~= stopId then
@@ -131,7 +138,9 @@ end)
 
 Kora.callback.register('qb-garbagejob:depositBag', function(source, stopId)
     local job = onJob[source]
-    if not job then return false end
+    if not job then
+        return false
+    end
 
     local current = getCurrentStop(job)
     if not current or current.stop ~= stopId then
@@ -200,7 +209,9 @@ Kora.callback.register('qb-garbagejob:returnTruck', function(source, vehicleNet)
         return false
     end
 
-    if job.returning then return false end
+    if job.returning then
+        return false
+    end
     job.returning = true
 
     local stops = #job.route

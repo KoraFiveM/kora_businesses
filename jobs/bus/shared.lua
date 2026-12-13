@@ -20,9 +20,21 @@ Bus.MaxLevelPayBonus = 0.5
 
 -- Cosmetic passenger peds (client only, never networked).
 Bus.PassengerModels = {
-    'a_f_m_bevhills_01', 'a_f_m_business_02', 'a_f_m_tourist_01', 'a_f_y_business_01', 'a_f_y_hipster_01',
-    'a_f_y_tourist_01', 'a_m_m_business_01', 'a_m_m_eastsa_01', 'a_m_m_genfat_01', 'a_m_m_tourist_01',
-    'a_m_y_business_01', 'a_m_y_hipster_01', 'a_m_y_latino_01', 'a_m_y_stbla_01', 'a_m_y_vinewood_01',
+    'a_f_m_bevhills_01',
+    'a_f_m_business_02',
+    'a_f_m_tourist_01',
+    'a_f_y_business_01',
+    'a_f_y_hipster_01',
+    'a_f_y_tourist_01',
+    'a_m_m_business_01',
+    'a_m_m_eastsa_01',
+    'a_m_m_genfat_01',
+    'a_m_m_tourist_01',
+    'a_m_y_business_01',
+    'a_m_y_hipster_01',
+    'a_m_y_latino_01',
+    'a_m_y_stbla_01',
+    'a_m_y_vinewood_01',
 }
 
 Bus.Depot = {
