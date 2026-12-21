@@ -31,7 +31,9 @@ local function errorMessage(reason, extra)
     end
     local key = 'bus.err_' .. tostring(reason or 'unknown')
     local text = Kora.lang(key)
-    if text == key then text = Kora.lang('bus.err_unknown') end
+    if text == key then
+        text = Kora.lang('bus.err_unknown')
+    end
     return text
 end
 
@@ -44,13 +46,17 @@ local function hudText()
             or Kora.lang('bus.hud_stop', state.stopIndex, state.stopCount),
         Kora.lang('bus.hud_passengers', state.onboard, state.route.capacity),
     }
-    if state.boarding then lines[#lines + 1] = Kora.lang('bus.hud_boarding') end
+    if state.boarding then
+        lines[#lines + 1] = Kora.lang('bus.hud_boarding')
+    end
     return table.concat(lines, '\n')
 end
 
 local function refreshHud()
     if not state then
-        if hud then Kora.bridge.hideText(hud) end
+        if hud then
+            Kora.bridge.hideText(hud)
+        end
         hud = nil
         return
     end
@@ -85,7 +91,9 @@ end
 
 local function setStopBlip()
     removeBlip('stop')
-    if not state then return end
+    if not state then
+        return
+    end
     local stop = state.route.stops[state.stopIndex]
     if not stop then
         setDepotBlip(true)
@@ -111,25 +119,35 @@ end
 -- Local, non-networked peds. The server tracks the real passenger count.
 
 local function deletePed(ped)
-    if ped and DoesEntityExist(ped) then DeleteEntity(ped) end
+    if ped and DoesEntityExist(ped) then
+        DeleteEntity(ped)
+    end
 end
 
 local function freeSeat(vehicle)
     for seat = 0, GetVehicleMaxNumberOfPassengers(vehicle) - 1 do
-        if IsVehicleSeatFree(vehicle, seat) then return seat end
+        if IsVehicleSeatFree(vehicle, seat) then
+            return seat
+        end
     end
 end
 
 local function alightPassengers(count)
     for _ = 1, count do
         local ped = table.remove(state.passengers)
-        if not ped then break end
+        if not ped then
+            break
+        end
         if DoesEntityExist(ped) then
             TaskLeaveVehicle(ped, state.vehicle, 0)
             SetTimeout(4000, function()
-                if DoesEntityExist(ped) then TaskWanderStandard(ped, 10.0, 10) end
+                if DoesEntityExist(ped) then
+                    TaskWanderStandard(ped, 10.0, 10)
+                end
             end)
-            SetTimeout(20000, function() deletePed(ped) end)
+            SetTimeout(20000, function()
+                deletePed(ped)
+            end)
         end
     end
 end
@@ -138,7 +156,9 @@ local function boardPassengers(count, stop)
     local boarding = {}
     for i = 1, count do
         local seat = freeSeat(state.vehicle)
-        if not seat then break end
+        if not seat then
+            break
+        end
 
         local model = Bus.PassengerModels[math.random(1, #Bus.PassengerModels)]
         if Kora.stream.loadModel(model) then
@@ -163,12 +183,16 @@ local function settleBoarders(boarding)
                 deletePed(entry.ped)
             end
         end
-        if DoesEntityExist(entry.ped) then state.passengers[#state.passengers + 1] = entry.ped end
+        if DoesEntityExist(entry.ped) then
+            state.passengers[#state.passengers + 1] = entry.ped
+        end
     end
 end
 
 local function clearPassengers()
-    if not state then return end
+    if not state then
+        return
+    end
     for _, ped in ipairs(state.passengers) do
         deletePed(ped)
     end
@@ -178,7 +202,9 @@ end
 -- Route lifecycle -------------------------------------------------------------
 
 local function endRoute()
-    if not state then return end
+    if not state then
+        return
+    end
     clearPassengers()
     state = nil
     busy = false
@@ -192,29 +218,41 @@ local function endRoute()
 end
 
 local function cancelRoute(message)
-    if not state then return end
+    if not state then
+        return
+    end
     Kora.callback.trigger('kora_businesses:bus:cancel')
     endRoute()
-    if message then notify(message, 'error') end
+    if message then
+        notify(message, 'error')
+    end
 end
 
 local function isStoppedNear(coords, radius)
-    if not state or not DoesEntityExist(state.vehicle) then return false end
+    if not state or not DoesEntityExist(state.vehicle) then
+        return false
+    end
     local ped = PlayerPedId()
     if GetVehiclePedIsIn(ped, false) ~= state.vehicle or GetPedInVehicleSeat(state.vehicle, -1) ~= ped then
         return false
     end
-    if #(GetEntityCoords(state.vehicle) - vector3(coords.x, coords.y, coords.z)) > radius then return false end
+    if #(GetEntityCoords(state.vehicle) - vector3(coords.x, coords.y, coords.z)) > radius then
+        return false
+    end
     return GetEntitySpeed(state.vehicle) <= Bus.StopMaxSpeed
 end
 
 local function handleStop(stop)
     local index = state.stopIndex
     local result, reason = Kora.callback.trigger('kora_businesses:bus:arrive', index)
-    if not state then return end
+    if not state then
+        return
+    end
     if not result then
         -- 'moving'/'not_at_stop' just mean the server saw the bus a moment later; retry quietly.
-        if reason ~= 'moving' and reason ~= 'not_at_stop' then notify(errorMessage(reason), 'error') end
+        if reason ~= 'moving' and reason ~= 'not_at_stop' then
+            notify(errorMessage(reason), 'error')
+        end
         Wait(2000)
         busy = false
         return
@@ -230,17 +268,23 @@ local function handleStop(stop)
     local deadline = GetGameTimer() + result.dwellMs + 250
     local left = false
     while state and GetGameTimer() < deadline do
-        if not DoesEntityExist(state.vehicle)
-            or #(GetEntityCoords(state.vehicle) - vector3(stop.x, stop.y, stop.z)) > Bus.StopRadius then
+        if
+            not DoesEntityExist(state.vehicle)
+            or #(GetEntityCoords(state.vehicle) - vector3(stop.x, stop.y, stop.z)) > Bus.StopRadius
+        then
             left = true
             break
         end
         Wait(200)
     end
-    if not state then return end
+    if not state then
+        return
+    end
 
     local departed, departReason = Kora.callback.trigger('kora_businesses:bus:depart', index)
-    if not state then return end
+    if not state then
+        return
+    end
     state.boarding = false
 
     if not departed then
@@ -281,8 +325,32 @@ end
 
 local function drawStopMarker(stop)
     local size = Bus.StopRadius * 2.0
-    DrawMarker(1, stop.x, stop.y, stop.z - 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, size, size, 1.0,
-        255, 200, 0, 80, false, false, 2, false, nil, nil, false)
+    DrawMarker(
+        1,
+        stop.x,
+        stop.y,
+        stop.z - 1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        size,
+        size,
+        1.0,
+        255,
+        200,
+        0,
+        80,
+        false,
+        false,
+        2,
+        false,
+        nil,
+        nil,
+        false
+    )
 end
 
 local function routeLoop()
@@ -290,7 +358,9 @@ local function routeLoop()
     local prompt = nil
 
     local function hidePrompt()
-        if prompt then Kora.bridge.hideText(prompt) end
+        if prompt then
+            Kora.bridge.hideText(prompt)
+        end
         prompt = nil
     end
 
@@ -311,7 +381,9 @@ local function routeLoop()
 
         if near and not busy then
             sleep = 0
-            if stop then drawStopMarker(stop) end
+            if stop then
+                drawStopMarker(stop)
+            end
             stopped = isStoppedNear(target, radius)
 
             if stopped and stop then
@@ -319,7 +391,9 @@ local function routeLoop()
                 if GetGameTimer() - stillSince >= ARRIVE_HOLD_MS then
                     stillSince = nil
                     busy = true
-                    CreateThread(function() handleStop(stop) end)
+                    CreateThread(function()
+                        handleStop(stop)
+                    end)
                 end
             elseif stopped then
                 prompt = prompt or Kora.bridge.drawText(Kora.lang('bus.return_prompt'), { key = 'E', icon = 'bus' })
@@ -330,8 +404,12 @@ local function routeLoop()
             end
         end
 
-        if not stopped then stillSince = nil end
-        if prompt and (stop or busy or not stopped) then hidePrompt() end
+        if not stopped then
+            stillSince = nil
+        end
+        if prompt and (stop or busy or not stopped) then
+            hidePrompt()
+        end
 
         Wait(sleep)
     end
@@ -344,7 +422,9 @@ local function waitForVehicle(netId)
     while GetGameTimer() < deadline do
         if NetworkDoesNetworkIdExist(netId) then
             local vehicle = NetToVeh(netId)
-            if vehicle ~= 0 and DoesEntityExist(vehicle) then return vehicle end
+            if vehicle ~= 0 and DoesEntityExist(vehicle) then
+                return vehicle
+            end
         end
         Wait(100)
     end
@@ -352,7 +432,9 @@ local function waitForVehicle(netId)
 end
 
 local function startRoute(route)
-    if state or busy or not isBusJob() then return end
+    if state or busy or not isBusJob() then
+        return
+    end
 
     -- Advisory only; the server re-checks the level from kora_skills.
     local level = currentLevel()
@@ -401,7 +483,9 @@ end
 
 local function showLevel()
     local status = Kora.callback.trigger('kora_businesses:bus:status')
-    if not status then return end
+    if not status then
+        return
+    end
     local bonus = math.floor((status.multiplier - 1) * 100 + 0.5)
     notify(Kora.lang('bus.level_info', status.level, bonus), 'inform')
 end
@@ -414,8 +498,12 @@ local function depotOptions()
         options[#options + 1] = {
             icon = 'fas fa-bus',
             label = Kora.lang('bus.start_route', route.label, route.level),
-            onSelect = function() startRoute(route) end,
-            canInteract = function() return state == nil and not busy and isBusJob() end,
+            onSelect = function()
+                startRoute(route)
+            end,
+            canInteract = function()
+                return state == nil and not busy and isBusJob()
+            end,
         }
     end
     options[#options + 1] = {
@@ -427,8 +515,12 @@ local function depotOptions()
     options[#options + 1] = {
         icon = 'fas fa-ban',
         label = Kora.lang('bus.cancel_route'),
-        onSelect = function() cancelRoute(Kora.lang('bus.route_cancelled')) end,
-        canInteract = function() return state ~= nil and not busy end,
+        onSelect = function()
+            cancelRoute(Kora.lang('bus.route_cancelled'))
+        end,
+        canInteract = function()
+            return state ~= nil and not busy
+        end,
     }
     return options
 end
@@ -447,7 +539,9 @@ end
 
 RegisterNetEvent('QBCore:Client:OnJobUpdate', function(job)
     if job and job.name == Bus.Job then
-        if not blips.depot then setDepotBlip(false) end
+        if not blips.depot then
+            setDepotBlip(false)
+        end
         return
     end
     cancelRoute(nil)
@@ -463,10 +557,14 @@ RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
 end)
 
 AddEventHandler('onResourceStop', function(resource)
-    if resource ~= GetCurrentResourceName() then return end
+    if resource ~= GetCurrentResourceName() then
+        return
+    end
     clearPassengers()
     clearBlips()
-    if hud then Kora.bridge.hideText(hud) end
+    if hud then
+        Kora.bridge.hideText(hud)
+    end
     for _, ped in ipairs(depotPeds) do
         deletePed(ped)
     end
@@ -474,5 +572,7 @@ end)
 
 CreateThread(function()
     setUpPeds()
-    if isBusJob() then setDepotBlip(false) end
+    if isBusJob() then
+        setDepotBlip(false)
+    end
 end)

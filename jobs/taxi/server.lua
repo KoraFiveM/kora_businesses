@@ -9,7 +9,9 @@ local function taxiPlayer(source)
 end
 
 Kora.callback.register('qb-taxi:getPickupLocation', function(source)
-    if not taxiPlayer(source) then return nil end
+    if not taxiPlayer(source) then
+        return nil
+    end
     if not currentTaxis[source] then
         currentTaxis[source] = {}
     end
@@ -18,7 +20,7 @@ Kora.callback.register('qb-taxi:getPickupLocation', function(source)
     currentTaxis[source].dropoff = dropoff
     currentTaxis[source].distance = Kora.util.vecDistance(pickup, dropoff)
     currentTaxis[source].pickupComplete = false
-    return {pickup = pickup, dropoff = dropoff}
+    return { pickup = pickup, dropoff = dropoff }
 end)
 
 -- Trip checks (Taxi.validateTrips): the driver must be in a vehicle, the trip needs plausible
@@ -31,9 +33,15 @@ end
 
 RegisterNetEvent('qb-taxi:pickup', function()
     local src = source
-    if not taxiPlayer(src) or not currentTaxis[src] then return end
-    if Taxi.validateTrips ~= false and not Kora.guard.rate(src, 'taxi:trip', 6, 10000) then return end
-    if not Kora.guard.near(src, currentTaxis[src].pickup, 5.0) then return end
+    if not taxiPlayer(src) or not currentTaxis[src] then
+        return
+    end
+    if Taxi.validateTrips ~= false and not Kora.guard.rate(src, 'taxi:trip', 6, 10000) then
+        return
+    end
+    if not Kora.guard.near(src, currentTaxis[src].pickup, 5.0) then
+        return
+    end
     if Taxi.validateTrips ~= false and not inVehicle(src) then
         Kora.guard.violation(src, 'taxi.pickup_vehicle')
         return
@@ -44,9 +52,15 @@ end)
 RegisterNetEvent('qb-taxi:dropOff', function()
     local src = source
     local trip = currentTaxis[src]
-    if not taxiPlayer(src) or not trip then return end
-    if Taxi.validateTrips ~= false and not Kora.guard.rate(src, 'taxi:trip', 6, 10000) then return end
-    if not Kora.guard.near(src, trip.dropoff, 5.0) or not trip.pickupComplete then return end
+    if not taxiPlayer(src) or not trip then
+        return
+    end
+    if Taxi.validateTrips ~= false and not Kora.guard.rate(src, 'taxi:trip', 6, 10000) then
+        return
+    end
+    if not Kora.guard.near(src, trip.dropoff, 5.0) or not trip.pickupComplete then
+        return
+    end
     if Taxi.validateTrips ~= false then
         if not inVehicle(src) or GetGameTimer() - trip.pickedUpAt < trip.distance / MAX_SPEED * 1000 then
             Kora.guard.violation(src, 'taxi.dropoff')

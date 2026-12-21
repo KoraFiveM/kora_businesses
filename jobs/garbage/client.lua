@@ -26,11 +26,15 @@ local function removeBlips()
 end
 
 local function createDepotBlip(route)
-    if route == nil then route = depotRoute end
+    if route == nil then
+        route = depotRoute
+    end
     route = route == true
 
     if blips.depot then
-        if depotRoute == route then return end
+        if depotRoute == route then
+            return
+        end
         Kora.blips.remove(blips.depot)
         blips.depot = nil
     end
@@ -73,7 +77,9 @@ local function createStopBlip(stopId)
     end
 
     local stop = Garbage.Locations.trashcan[stopId]
-    if not stop then return end
+    if not stop then
+        return
+    end
 
     blips.stop = Kora.blips.create(stop.coords, {
         label = Kora.lang('garbage.stop_label', stopId),
@@ -86,11 +92,15 @@ local function createStopBlip(stopId)
 end
 
 local function attachBag()
-    if garbage.bagObject then return false end
+    if garbage.bagObject then
+        return false
+    end
 
     local ped = PlayerPedId()
 
-    if not Kora.stream.loadModel(BAG_MODEL) then return false end
+    if not Kora.stream.loadModel(BAG_MODEL) then
+        return false
+    end
 
     local coords = GetEntityCoords(ped)
     garbage.bagObject = CreateObject(BAG_MODEL, coords.x, coords.y, coords.z, true, true, false)
@@ -99,9 +109,18 @@ local function attachBag()
         garbage.bagObject,
         ped,
         GetPedBoneIndex(ped, 57005),
-        0.12, 0.0, -0.05,
-        25.0, 270.0, 180.0,
-        true, true, false, true, 1, true
+        0.12,
+        0.0,
+        -0.05,
+        25.0,
+        270.0,
+        180.0,
+        true,
+        true,
+        false,
+        true,
+        1,
+        true
     )
 
     SetModelAsNoLongerNeeded(BAG_MODEL)
@@ -126,18 +145,22 @@ end
 
 local function addStopZone(stopId)
     local stop = Garbage.Locations.trashcan[stopId]
-    if not stop then return end
+    if not stop then
+        return
+    end
 
     garbage.stopZone = exports.kora_target:addBoxZone({
         coords = vector3(stop.coords.x, stop.coords.y, stop.coords.z),
         size = vector3(1.5, 1.5, 1.5),
         rotation = stop.coords.w or 180.0,
         options = {
-             {
+            {
                 icon = 'fas fa-trash',
                 label = Kora.lang('garbage.grab_trash', garbage.collectedForStop, garbage.bagsRequired),
                 onSelect = function()
-                    if garbage.busy then return end
+                    if garbage.busy then
+                        return
+                    end
 
                     if garbage.collectedForStop >= garbage.bagsRequired then
                         return
@@ -185,7 +208,7 @@ local function addStopZone(stopId)
                         and garbage.bagObject == nil
                 end,
             },
-        }
+        },
     })
 end
 
@@ -201,14 +224,18 @@ local function setupStop(stopId, bagsRequired)
 end
 
 local function addTruckTarget()
-    if garbage.truckTargetAdded or not garbage.truck then return end
+    if garbage.truckTargetAdded or not garbage.truck then
+        return
+    end
 
     exports.kora_target:addEntity(garbage.truck, {
         {
             icon = 'fas fa-dumpster',
             label = Kora.lang('garbage.throw_bag'),
             onSelect = function()
-                if garbage.busy then return end
+                if garbage.busy then
+                    return
+                end
 
                 if not garbage.bagObject then
                     Kora.bridge.sendNotify({
@@ -220,7 +247,9 @@ local function addTruckTarget()
                 end
 
                 local currentStop = garbage.route and garbage.route[garbage.routeIndex]
-                if not currentStop then return end
+                if not currentStop then
+                    return
+                end
 
                 garbage.busy = true
                 local ok = Kora.callback.trigger('qb-garbagejob:depositBag', currentStop.stop)
@@ -241,10 +270,7 @@ local function addTruckTarget()
                 garbage.bags -= 1
 
                 if garbage.bags == 0 and garbage.collectedForStop >= garbage.bagsRequired then
-                    local complete = Kora.callback.trigger(
-                        'qb-garbagejob:completeStop',
-                        garbage.routeIndex
-                    )
+                    local complete = Kora.callback.trigger('qb-garbagejob:completeStop', garbage.routeIndex)
 
                     if complete and garbage.route then
                         removeCurrentStop()
@@ -272,16 +298,16 @@ local function addTruckTarget()
                 garbage.busy = false
             end,
             canInteract = function()
-                return garbage.bagObject ~= nil
-                    and garbage.route
-                    and garbage.route[garbage.routeIndex] ~= nil
+                return garbage.bagObject ~= nil and garbage.route and garbage.route[garbage.routeIndex] ~= nil
             end,
         },
         {
             icon = 'fas fa-rotate-left',
             label = Kora.lang('garbage.return_truck'),
             onSelect = function()
-                if garbage.busy then return end
+                if garbage.busy then
+                    return
+                end
 
                 if not garbage.route or garbage.route[garbage.routeIndex] then
                     Kora.bridge.sendNotify({
@@ -305,7 +331,9 @@ local function addTruckTarget()
                 garbage.busy = true
                 local returned = Kora.callback.trigger('qb-garbagejob:returnTruck', VehToNet(garbage.truck))
                 garbage.busy = false
-                if not returned then return end
+                if not returned then
+                    return
+                end
 
                 removeCurrentStop()
                 clearBag()
@@ -335,9 +363,7 @@ local function addTruckTarget()
                 garbage.truckTargetAdded = false
             end,
             canInteract = function()
-                return garbage.truck ~= nil
-                    and garbage.route
-                    and garbage.route[garbage.routeIndex] == nil
+                return garbage.truck ~= nil and garbage.route and garbage.route[garbage.routeIndex] == nil
             end,
         },
     })
@@ -347,8 +373,12 @@ end
 
 local function spawnTruck()
     local playerData = exports.kora_core:getPlayerData()
-    if playerData.job.name ~= 'garbage' then return end
-    if garbage.truck or garbage.busy then return end
+    if playerData.job.name ~= 'garbage' then
+        return
+    end
+    if garbage.truck or garbage.busy then
+        return
+    end
 
     garbage.busy = true
     local route = Kora.callback.trigger('qb-garbagejob:spawnTruck')
@@ -376,7 +406,9 @@ local function spawnTruck()
     -- The server only sees the truck once it has replicated, so retry briefly.
     local registered = false
     for _ = 1, 10 do
-        if not DoesEntityExist(garbage.truck) then break end
+        if not DoesEntityExist(garbage.truck) then
+            break
+        end
 
         if NetworkGetEntityIsNetworked(garbage.truck) then
             local netId = VehToNet(garbage.truck)
@@ -438,8 +470,7 @@ local function setUpPed()
                 end,
                 canInteract = function()
                     local playerData = exports.kora_core:getPlayerData()
-                    return playerData.job and playerData.job.name == 'garbage'
-                        and garbage.truck == nil
+                    return playerData.job and playerData.job.name == 'garbage' and garbage.truck == nil
                 end,
             },
         })
@@ -485,7 +516,9 @@ RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
 end)
 
 AddEventHandler('onResourceStop', function(resource)
-    if resource ~= GetCurrentResourceName() then return end
+    if resource ~= GetCurrentResourceName() then
+        return
+    end
 
     removeCurrentStop()
     removeBlips()

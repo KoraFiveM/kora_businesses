@@ -1,5 +1,5 @@
 return {
-    ["Config"] = {
-        ["GarbageDepotRoute"] = true,
+    ['Config'] = {
+        ['GarbageDepotRoute'] = true,
     },
 }

@@ -1,4 +1,3 @@
-
 local taxi = nil
 local pickupLocation, destination, npc = nil, nil, nil
 local pickupZone, dropOffZone = nil, nil
@@ -66,7 +65,9 @@ local function spawnPickup()
 end
 
 RegisterNetEvent('qb-taxi:client:spawnPickup', function()
-    if source ~= 65535 then return end
+    if source ~= 65535 then
+        return
+    end
     spawnPickup()
 end)
 
@@ -76,7 +77,7 @@ Kora.interact.addBoxZone('taxi_veh', Taxi.parkLocation, vector4(4.0, 4.0, 3.0, 0
         action = function()
             taxi = Kora.entities.create('taxi', Taxi.parkLocation, {})
             TaskWarpPedIntoVehicle(PlayerPedId(), taxi, -1)
-            SetVehicleNumberPlateText(taxi, "TAXI")
+            SetVehicleNumberPlateText(taxi, 'TAXI')
             if not spawnPickup() then
                 Kora.entities.remove(taxi)
                 taxi = nil
@@ -84,7 +85,7 @@ Kora.interact.addBoxZone('taxi_veh', Taxi.parkLocation, vector4(4.0, 4.0, 3.0, 0
         end,
         canInteract = function()
             return taxi == nil
-        end
+        end,
     },
     {
         label = Kora.lang('taxi.return_vehicle'),
@@ -107,6 +108,6 @@ Kora.interact.addBoxZone('taxi_veh', Taxi.parkLocation, vector4(4.0, 4.0, 3.0, 0
         end,
         canInteract = function()
             return taxi ~= nil
-        end
-    }
+        end,
+    },
 }, false)

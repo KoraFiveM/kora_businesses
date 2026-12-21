@@ -1,7 +1,6 @@
 Config = {}
 Globals = {}
 
-
 Config.GarbageDepotRoute = true -- Garbage job: set a GPS route to the depot blip once every stop is done.
 
 Config.businesses = {
@@ -71,7 +70,9 @@ Config.businesses = {
 }
 
 local function requireAll(list)
-    if not list then return end
+    if not list then
+        return
+    end
     for i = 1, #list do
         Kora.require.current(list[i])
     end
